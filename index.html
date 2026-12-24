@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>World Redeem - Earn Coins & Real Rewards</title>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-9324632915983627" crossorigin="anonymous"></script>
+  <style>
+    :root { --bg: #0f172a; --card: #1e293b; --accent: #38bdf8; --green: #22c55e; --text: #f8fafc; --muted: #94a3b8; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 70px; }
+    .container { max-width: 520px; margin: 0 auto; padding: 16px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: var(--card); border-bottom: 1px solid #334155; }
+    header h1 { margin: 0; font-size: 20px; color: var(--accent); }
+    .coin-badge { background: #0284c7; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: 14px; }
+    .card { background: var(--card); border-radius: 14px; padding: 16px; margin-bottom: 14px; border: 1px solid #334155; }
+    .btn { width: 100%; padding: 12px; border: none; border-radius: 10px; font-weight: bold; font-size: 15px; cursor: pointer; background: var(--accent); color: #0f172a; margin-top: 8px; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-outline { background: transparent; border: 1px solid var(--accent); color: var(--accent); }
+    input, select { width: 100%; padding: 11px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; margin-top: 8px; font-size: 14px; }
+    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-box { background: #0f172a; padding: 12px; border-radius: 10px; text-align: center; }
+    .stat-box h3 { margin: 0; font-size: 18px; color: var(--accent); }
+    .stat-box p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    .hidden { display: none !important; }
+    .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px; }
+    .tab-btn { padding: 8px 12px; border-radius: 8px; border: none; background: #334155; color: #fff; font-size: 13px; white-space: nowrap; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #0f172a; font-weight: bold; }
+    .footer-links { text-align: center; font-size: 12px; color: var(--muted); margin-top: 20px; }
+    .footer-links a { color: var(--accent); margin: 0 6px; text-decoration: none; cursor: pointer; }
+    .msg { padding: 10px; border-radius: 8px; margin-top: 10px; font-size: 13px; }
+    .msg.ok { background: #14532d; color: #bbf7d0; }
+    .msg.err { background: #7f1d1d; color: #fecaca; }
+    .list-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid #334155; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>World Redeem</h1>
+    <div class="coin-badge" id="headerCoins">0 Coins</div>
+  </header>
+
+  <div class="container">
+    <!-- Auth Section -->
+    <div id="authSection" class="card">
+      <h2 style="margin-top:0">Welcome to World Redeem</h2>
+      <p style="font-size:13px;color:var(--muted)">Complete legitimate tasks, daily scratch cards & promo codes to earn real rewards.</p>
+      <input type="email" id="authEmail" placeholder="Enter your Gmail / Email" />
+      <input type="password" id="authPass" placeholder="Password (min 6 characters)" />
+      <label style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;">
+        <input type="checkbox" id="ageCheck" style="width:auto;margin:0" /> I confirm I am 18+ years old.
+      </label>
+      <button class="btn" onclick="signInEmail()">Login</button>
+      <button class="btn btn-green" onclick="signUpEmail()">Create New Account</button>
+      <button class="btn btn-outline" onclick="signInGoogle()">Continue with Google</button>
+      <div id="authMsg"></div>
+    </div>
+
+    <!-- Dashboard Section -->
+    <div id="appSection" class="hidden">
+      <div class="tabs">
+        <button class="tab-btn active" onclick="showTab('home')">Home</button>
+        <button class="tab-btn" onclick="showTab('scratch')">Scratch</button>
+        <button class="tab-btn" onclick="showTab('promo')">Promo</button>
+        <button class="tab-btn" onclick="showTab('withdraw')">Withdraw</button>
+        <button class="tab-btn hidden" id="adminTabBtn" onclick="showTab('admin')">Admin</button>
+        <button class="tab-btn" onclick="logout()" style="background:#ef4444">Logout</button>
+      </div>
+
+      <!-- Home Tab -->
+      <div id="tab-home">
+        <div class="card">
+          <div style="font-size:13px;color:var(--muted)">Logged in as</div>
+          <div id="userEmail" style="font-weight:bold;margin-bottom:10px"></div>
+          <div class="grid">
+            <div class="stat-box"><h3 id="statCoins">0</h3><p>Available Coins</p></div>
+            <div class="stat-box"><h3 id="statEarned">0</h3><p>Total Earned</p></div>
+            <div class="stat-box"><h3 id="statTasks">0</h3><p>Tasks Done</p></div>
+            <div class="stat-box"><h3 id="statRef">-</h3><p>Referral Code</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <h3 style="margin-top:0">Mega Offers (OfferPro)</h3>
+          <p style="font-size:13px;color:var(--muted)">Offerwall integration is pending publisher approval. Once live, coins will be credited automatically via S2S Postback.</p>
+          <button class="btn btn-outline" disabled>Offerwall Coming Soon</button>
+        </div>
+      </div>
+
+      <!-- Scratch Tab -->
+      <div id="tab-scratch" class="hidden">
+        <div class="card" style="text-align:center">
+          <h3 style="margin-top:0">Daily Scratch Card</h3>
+          <p style="font-size:13px;color:var(--muted)">Day 1 (10 Coins) to Day 5 (50 Coins). One claim per day.</p>
+          <h2 id="scratchDayText" style="color:var(--accent)">Day 1</h2>
+          <button class="btn btn-green" onclick="claimScratch()">Claim Today's Reward</button>
+          <div id="scratchMsg"></div>
+        </div>
+      </div>
+
+      <!-- Promo Tab -->
+      <div id="tab-promo" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Redeem Promo Code</h3>
+          <input type="text" id="promoInput" placeholder="Enter Promo Code (e.g. KING420)" oninput="this.value=this.value.toUpperCase()" />
+          <button class="btn" onclick="claimPromo()">Apply Code</button>
+          <div id="promoMsg"></div>
+        </div>
+      </div>
+
+      <!-- Withdraw Tab -->
+      <div id="tab-withdraw" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Withdraw / Redeem</h3>
+          <select id="wdAmount">
+            <option value="1000|10">1,000 Coins = ₹10</option>
+            <option value="2000|20">2,000 Coins = ₹20</option>
+            <option value="5000|50">5,000 Coins = ₹50</option>
+            <option value="10000|100">10,000 Coins = ₹100</option>
+          </select>
+          <select id="wdMethod">
+            <option value="UPI Cash">UPI Cash</option>
+            <option value="Google Play">Google Play Gift Card</option>
+            <option value="Amazon">Amazon Gift Card</option>
+            <option value="Flipkart">Flipkart Gift Card</option>
+          </select>
+          <input type="text" id="wdDetails" placeholder="Enter UPI ID or Email" />
+          <button class="btn btn-green" onclick="requestWithdraw()">Submit Withdrawal Request</button>
+          <div id="wdMsg"></div>
+        </div>
+        <div class="card">
+          <h4 style="margin-top:0">My Withdrawals</h4>
+          <div id="myWithdrawals" style="font-size:13px;color:var(--muted)">No withdrawals yet.</div>
+        </div>
+      </div>
+
+      <!-- Admin Tab -->
+      <div id="tab-admin" class="hidden">
+        <div class="card">
+          <h3 style="margin-top:0">Owner Admin Dashboard</h3>
+          <div class="grid">
+            <div class="stat-box"><h3 id="admUsers">0</h3><p>Total Users</p></div>
+            <div class="stat-box"><h3 id="admCoins">0</h3><p>Total Coins</p></div>
+          </div>
+          <h4>Pending Withdrawals</h4>
+          <div id="admWithdrawals" style="font-size:13px;color:var(--muted)">Loading...</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Legal / AdSense Pages -->
+    <div id="legalModal" class="card hidden">
+      <h3 id="legalTitle" style="margin-top:0"></h3>
+      <p id="legalBody" style="font-size:13px;color:var(--muted);line-height:1.5"></p>
+      <button class="btn btn-outline" onclick="document.getElementById('legalModal').classList.add('hidden')">Close</button>
+    </div>
+
+    <div class="footer-links">
+      <a onclick="showLegal('About Us')">About Us</a> |
+      <a onclick="showLegal('Contact Us')">Contact Us</a> |
+      <a onclick="showLegal('Privacy Policy')">Privacy Policy</a> |
+      <a onclick="showLegal('Terms & Conditions')">Terms & Conditions</a>
+      <p>© 2026 World Redeem</p>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://qpmbentfszljnuyutwhg.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_YF2unqu7mo9DxGw8IQdSiQ_fENP9P-m';
+    const ADMIN_EMAIL = 'krishnatarze88@gmail.com';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let currentUser = null;
+    let currentProfile = null;
+
+    function setMsg(id, text, ok = true) {
+      document.getElementById(id).innerHTML = `<div class="msg ${ok ? 'ok' : 'err'}">${text}</div>`;
+    }
+
+    function showTab(name) {
+      ['home','scratch','promo','withdraw','admin'].forEach(t => {
+        document.getElementById('tab-' + t).classList.toggle('hidden', t !== name);
+      });
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      if (event && event.target) event.target.classList.add('active');
+      if (name === 'withdraw') loadMyWithdrawals();
+      if (name === 'admin') loadAdmin();
+    }
+
+    function showLegal(title) {
+      const texts = {
+        'About Us': 'World Redeem is a free rewards platform where users complete legitimate tasks, scratch cards, and promo codes to earn coins redeemable for rewards.',
+        'Contact Us': 'For any support or queries, contact us at: krishnatarze88@gmail.com',
+        'Privacy Policy': 'We respect your privacy. We collect only basic account email and reward activity to maintain your balance securely. We use Google AdSense for ads and never reward users for clicking ads.',
+        'Terms & Conditions': 'Users must be 18+ years old. Multiple accounts, bots, or fraudulent claims will result in permanent suspension. Rewards are processed after manual verification.'
+      };
+      document.getElementById('legalTitle').innerText = title;
+      document.getElementById('legalBody').innerText = texts[title] || '';
+      document.getElementById('legalModal').classList.remove('hidden');
+    }
+
+    async function signUpEmail() {
+      if (!document.getElementById('ageCheck').checked) return setMsg('authMsg', 'Please confirm you are 18+ years old.', false);
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { error } = await sb.auth.signUp({ email, password });
+      if (error) return setMsg('authMsg', error.message, false);
+      setMsg('authMsg', 'Account created! You can now click Login.');
+    }
+
+    async function signInEmail() {
+      const email = document.getElementById('authEmail').value.trim();
+      const password = document.getElementById('authPass').value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) return setMsg('authMsg', error.message, false);
+      checkSession();
+    }
+
+    async function signInGoogle() {
+      if (!document.getElementById('ageCheck').checked) return setMsg('authMsg', 'Please confirm you are 18+ years old.', false);
+      await sb.auth.signInWithOAuth({ provider: 'google' });
+    }
+
+    async function logout() {
+      await sb.auth.signOut();
+      location.reload();
+    }
+
+    async function checkSession() {
+      const { data: { session } } = await sb.auth.getSession();
+      if (!session) return;
+      currentUser = session.user;
+      document.getElementById('authSection').classList.add('hidden');
+      document.getElementById('appSection').classList.remove('hidden');
+      document.getElementById('userEmail').innerText = currentUser.email;
+
+      let { data: profile } = await sb.from('profiles').select('*').eq('id', currentUser.id).single();
+      if (!profile) {
+        const refCode = 'WR' + Math.random().toString(36).substring(2, 7).toUpperCase();
+        const isAdm = currentUser.email === ADMIN_EMAIL;
+        const { data: inserted } = await sb.from('profiles').insert({
+          id: currentUser.id, email: currentUser.email, referral_code: refCode, is_admin: isAdm
+        }).select().single();
+        profile = inserted;
+      }
+      currentProfile = profile;
+      renderProfile();
+    }
+
+    function renderProfile() {
+      if (!currentProfile) return;
+      document.getElementById('headerCoins').innerText = `${currentProfile.coins} Coins`;
+      document.getElementById('statCoins').innerText = currentProfile.coins;
+      document.getElementById('statEarned').innerText = currentProfile.total_earned;
+      document.getElementById('statTasks').innerText = currentProfile.completed_tasks;
+      document.getElementById('statRef').innerText = currentProfile.referral_code || '-';
+      document.getElementById('scratchDayText').innerText = `Day ${currentProfile.scratch_day} (+${currentProfile.scratch_day * 10} Coins)`;
+      if (currentProfile.email === ADMIN_EMAIL || currentProfile.is_admin) {
+        document.getElementById('adminTabBtn').classList.remove('hidden');
+      }
+    }
+
+    async function claimScratch() {
+      const today = new Date().toISOString().split('T')[0];
+      if (currentProfile.last_scratch_date === today) {
+        return setMsg('scratchMsg', 'You already claimed today! Come back tomorrow.', false);
+      }
+      const reward = (currentProfile.scratch_day || 1) * 10;
+      const nextDay = currentProfile.scratch_day >= 5 ? 1 : currentProfile.scratch_day + 1;
+      const { error } = await sb.from('profiles').update({
+        coins: currentProfile.coins + reward,
+        total_earned: currentProfile.total_earned + reward,
+        completed_tasks: currentProfile.completed_tasks + 1,
+        scratch_day: nextDay,
+        last_scratch_date: today
+      }).eq('id', currentUser.id);
+      if (error) return setMsg('scratchMsg', error.message, false);
+      await sb.from('transactions').insert({ user_id: currentUser.id, type: 'scratch', description: `Day ${currentProfile.scratch_day} Scratch`, amount: reward });
+      currentProfile.coins += reward;
+      currentProfile.total_earned += reward;
+      currentProfile.completed_tasks += 1;
+      currentProfile.scratch_day = nextDay;
+      currentProfile.last_scratch_date = today;
+      renderProfile();
+      setMsg('scratchMsg', `Congratulations! You earned ${reward} Coins.`);
+    }
+
+    async function claimPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (!code) return setMsg('promoMsg', 'Please enter a code.', false);
+      const { data: promo } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).single();
+      if (!promo) return setMsg('promoMsg', 'Invalid or expired promo code.', false);
+      const { error: claimErr } = await sb.from('promo_claims').insert({ user_id: currentUser.id, code });
+      if (claimErr) return setMsg('promoMsg', 'You have already used this promo code.', false);
+      await sb.from('profiles').update({
+        coins: currentProfile.coins + promo.reward_coins,
+        total_earned: currentProfile.total_earned + promo.reward_coins
+      }).eq('id', currentUser.id);
+      await sb.from('transactions').insert({ user_id: currentUser.id, type: 'promo', description: `Promo: ${code}`, amount: promo.reward_coins });
+      currentProfile.coins += promo.reward_coins;
+      currentProfile.total_earned += promo.reward_coins;
+      renderProfile();
+      setMsg('promoMsg', `Success! ${promo.reward_coins} Coins added.`);
+    }
+
+    async function requestWithdraw() {
+      const [coins, inr] = document.getElementById('wdAmount').value.split('|').map(Number);
+      const method = document.getElementById('wdMethod').value;
+      const details = document.getElementById('wdDetails').value.trim();
+      if (!details) return setMsg('wdMsg', 'Please enter UPI ID or Email.', false);
+      if (currentProfile.coins < coins) return setMsg('wdMsg', 'Insufficient coins balance.', false);
+      const { error } = await sb.from('withdrawals').insert({
+        user_id: currentUser.id, user_email: currentUser.email, coins_used: coins, amount_inr: inr, method, payout_details: details
+      });
+      if (error) return setMsg('wdMsg', error.message, false);
+      await sb.from('profiles').update({ coins: currentProfile.coins - coins }).eq('id', currentUser.id);
+      currentProfile.coins -= coins;
+      renderProfile();
+      loadMyWithdrawals();
+      setMsg('wdMsg', 'Withdrawal request submitted! Status: Pending.');
+    }
+
+    async function loadMyWithdrawals() {
+      const { data } = await sb.from('withdrawals').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      const el = document.getElementById('myWithdrawals');
+      if (!data || !data.length) { el.innerHTML = 'No withdrawals yet.'; return; }
+      el.innerHTML = data.map(w => `<div class="list-item"><span>₹${w.amount_inr} (${w.method})</span><b>${w.status}</b></div>`).join('');
+    }
+
+    async function loadAdmin() {
+      const { data: users } = await sb.from('profiles').select('email,coins');
+      document.getElementById('admUsers').innerText = users ? users.length : 0;
+      document.getElementById('admCoins').innerText = users ? users.reduce((a,b) => a + b.coins, 0) : 0;
+      const { data: wds } = await sb.from('withdrawals').select('*').order('created_at', { ascending: false });
+      const el = document.getElementById('admWithdrawals');
+      if (!wds || !wds.length) { el.innerHTML = 'No withdrawals found.'; return; }
+      el.innerHTML = wds.map(w => `<div class="list-item"><div><b>${w.user_email}</b><br>₹${w.amount_inr} - ${w.method} (${w.payout_details})</div><span>${w.status}</span></div>`).join('');
+    }
+
+    checkSession();
+  </script>
+</body>
+</html>
