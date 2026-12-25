@@ -557,7 +557,18 @@
     }
     function closeInfoModal() { document.getElementById('infoModal').classList.remove('open'); }
 
+        sb.auth.onAuthStateChange(async (event, session) => {
+      if (session) {
+        currentUser = session.user;
+        document.getElementById('authScreen').style.display = 'none';
+        document.getElementById('appHeader').style.display = 'flex';
+        document.getElementById('mainApp').style.display = 'block';
+        document.getElementById('bottomNav').style.display = 'flex';
+        try { await loadProfile(); } catch (e) { console.error(e); }
+      }
+    });
     checkSession();
+
   </script>
 
   <!-- Adsterra Native Banner -->
