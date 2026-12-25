@@ -210,7 +210,7 @@
     </div>
   </div>
 
-  <!-- Adsterra Banner Ad Area (अपना Adsterra Banner कोड यहाँ पेस्ट कर सकते हैं) -->
+  <!-- Adsterra Banner Ad Area -->
   <div class="ad-box">
     Advertisement Space<br>
     <a href="https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13" target="_blank" style="color:#60a5fa; text-decoration:none; font-weight:600;">Sponsored Link — Click to Support</a>
@@ -276,23 +276,55 @@
       status.style.color = '#fbbf24';
       status.textContent = 'वीडियो लिंक निकाला जा रहा है... कृपया 3-5 सेकंड रुकें...';
 
-      const endpoint = `https://${RAPIDAPI_HOST}/fetch?url=${encodeURIComponent(urlInput)}`;
-
       try {
-        const response = await fetch(endpoint, {
-          method: 'GET',
-          headers: {
-            'x-rapidapi-key': RAPIDAPI_KEY,
-            'x-rapidapi-host': RAPIDAPI_HOST
-          }
-        });
+        let response;
+
+        if (currentPlatform === 'yt' || urlInput.includes('youtube.com') || urlInput.includes('youtu.be')) {
+          // YouTube के लिए POST एंडपॉइंट
+          response = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-rapidapi-key': RAPIDAPI_KEY,
+              'x-rapidapi-host': RAPIDAPI_HOST
+            },
+            body: JSON.stringify({
+              url: urlInput,
+              format: '1080p'
+            })
+          });
+        } else {
+          // Instagram के लिए GET एंडपॉइंट
+          response = await fetch(`https://${RAPIDAPI_HOST}/fetch?url=${encodeURIComponent(urlInput)}`, {
+            method: 'GET',
+            headers: {
+              'x-rapidapi-key': RAPIDAPI_KEY,
+              'x-rapidapi-host': RAPIDAPI_HOST
+            }
+          });
+        }
 
         const data = await response.json();
 
-        // API से वीडियो URL निकालना
-        const downloadUrl = data.download_url || (data.items && data.items[0] && data.items[0].download_url) || data.url;
-        const thumbUrl = data.thumbnail_url || (data.items && data.items[0] && data.items[0].thumbnail_url) || '';
-        const caption = data.caption || (currentPlatform === 'ig' ? 'Instagram Video Ready!' : 'YouTube Video Ready!');
+        // Instagram और YouTube दोनों के अलग-अलग JSON फॉर्मेट से लिंक निकालना
+        const downloadUrl =
+          data.download_url ||
+          data.url ||
+          data.link ||
+          (data.data && (data.data.download_url || data.data.url)) ||
+          (data.items && data.items[0] && data.items[0].download_url);
+
+        const thumbUrl =
+          data.thumbnail_url ||
+          data.thumbnail ||
+          (data.data && data.data.thumbnail) ||
+          (data.items && data.items[0] && data.items[0].thumbnail_url) ||
+          '';
+
+        const caption =
+          data.title ||
+          data.caption ||
+          (currentPlatform === 'ig' ? 'Instagram Video Ready!' : 'YouTube Video Ready!');
 
         if (downloadUrl) {
           document.getElementById('thumbImg').src = thumbUrl;
