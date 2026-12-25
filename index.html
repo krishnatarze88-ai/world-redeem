@@ -167,6 +167,8 @@
       <input class="input" id="authPass" type="password" placeholder="Password (min 6 chars)" />
       <button class="btn" onclick="signIn()" style="margin-bottom:8px;">Login</button>
       <button class="btn btn-outline" onclick="signUp()">Create New Account</button>
+          <button class="btn" style="background:#fff; color:#0f172a; margin-top:10px;" onclick="signInWithGoogle()">🔵 Continue with Google</button>
+      
       <div class="msg" id="authMsg"></div>
     </div>
   </div>
@@ -362,6 +364,14 @@
       setMsg('authMsg', 'Account created! Now tap Login.', true);
     }
 
+        async function signInWithGoogle() {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: { redirectTo: 'https://world-redeem.netlify.app' }
+      });
+      if (error) setMsg('authMsg', error.message, false);
+    }
+
     async function signIn() {
       const email = document.getElementById('authEmail').value.trim();
       const password = document.getElementById('authPass').value;
@@ -369,6 +379,7 @@
       if (error) return setMsg('authMsg', error.message, false);
       checkSession();
     }
+
 
     async function logout() {
       await sb.auth.signOut();
