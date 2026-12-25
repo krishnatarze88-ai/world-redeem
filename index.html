@@ -424,4 +424,139 @@
       adTimer = setInterval(async () => {
         sec--;
         if (sec > 0) {
-          btn.innerText = `P
+                    btn.innerText = `Please wait ${sec}s...`;
+        } else {
+          clearInterval(adTimer);
+          const newCount = count + 1;
+          await sb.from('profiles').update({
+            coins: (currentProfile.coins || 0) + 10,
+            total_earned: (currentProfile.total_earned || 0) + 10,
+            ads_watched_today: newCount,
+            ads_last_date: today
+          }).eq('id', currentUser.id);
+          await sb.from('transactions').insert({ user_id: currentUser.id, type: 'ad', description: `Watch Ad (${newCount}/50)`, coins: 10 });
+          btn.disabled = false;
+          btn.innerText = 'Watch Ad & Earn +10 Coins';
+          setMsg('adMsg', '+10 Coins added!', true);
+          loadProfile();
+        }
+      }, 1000);
+    }
+
+    async function claimPromo() {
+      const code = document.getElementById('promoInput').value.trim().toUpperCase();
+      if (!code) return setMsg('promoMsg', 'Please enter a code.', false);
+      const { data: promo } = await sb.from('promo_codes').select('*').eq('code', code).eq('is_active', true).single();
+      if (!promo) return setMsg('promoMsg', 'Invalid or expired promo code.', false);
+      const { error: claimErr } = await sb.from('promo_claims').insert({ user_id: currentUser.id, code });
+      if (claimErr) return setMsg('promoMsg', 'You have already used this promo code.', false);
+      await sb.from('profiles').update({
+        coins: (currentProfile.coins || 0) + promo.reward_coins,
+        total_earned: (currentProfile.total_earned || 0) + promo.reward_coins
+      }).eq('id', currentUser.id);
+      await sb.from('transactions').insert({ user_id: currentUser.id, type: 'promo', description: `Promo: ${code}`, coins: promo.reward_coins });
+      setMsg('promoMsg', `Success! +${promo.reward_coins} Coins added.`, true);
+      document.getElementById('promoInput').value = '';
+      loadProfile();
+    }
+
+    async function applyReferCode() {
+      const code = document.getElementById('referInput').value.trim().toUpperCase();
+      if (!code) return setMsg('referMsg', 'Enter a valid refer code.', false);
+      if (code === currentProfile.refer_code) return setMsg('referMsg', 'You cannot use your own refer code!', false);
+      const { data: refUser } = await sb.from('profiles').select('id').eq('refer_code', code).single();
+      if (!refUser) return setMsg('referMsg', 'Refer code not found.', false);
+      await sb.from('profiles').update({ referred_by: refUser.id }).eq('id', currentUser.id);
+      setMsg('referMsg', 'Refer code applied successfully!', true);
+      loadProfile();
+    }
+
+    function shareRefer(platform) {
+      const msg = encodeURIComponent(`Join World Redeem and earn real rewards! Use my Refer Code: ${currentProfile.refer_code} at https://world-redeem.netlify.app`);
+      if (platform === 'wa') window.open(`https://wa.me/?text=${msg}`, '_blank');
+      if (platform === 'tg') window.open(`https://t.me/share/url?url=https://world-redeem.netlify.app&text=${msg}`, '_blank');
+    }
+
+    async function loadReferrals() {
+      const { data } = await sb.from('profiles').select('name, email, refer_bonus_paid').eq('referred_by', currentUser.id);
+      const el = document.getElementById('myReferralsList');
+      if (!data || !data.length) { el.innerHTML = 'No referrals yet.'; return; }
+      el.innerHTML = data.map(r => `
+        <div class="list-item">
+          <div><b>${r.name || 'User'}</b><br><span class="sub-text">${r.email}</span></div>
+          <span class="badge ${r.refer_bonus_paid ? 'badge-approved' : 'badge-pending'}">${r.refer_bonus_paid ? '+500 Paid' : 'Pending 1st WD'}</span>
+        </div>
+      `).join('');
+    }
+
+    async function requestWithdraw() {
+      const method = document.getElementById('wdMethod').value;
+      const details = document.getElementById('wdDetails').value.trim();
+      const coins = parseInt(document.getElementById('wdAmount').value);
+      const inr = coins / 100;
+      if (!details) return setMsg('wdMsg', 'Enter UPI ID or Email.', false);
+      if ((currentProfile.coins || 0) < coins) return setMsg('wdMsg', 'Not enough coins!', false);
+      await sb.from('profiles').update({ coins: currentProfile.coins - coins }).eq('id', currentUser.id);
+      await sb.from('withdrawals').insert({
+        user_id: currentUser.id, user_email: currentUser.email,
+        method, details, coins_spent: coins, amount_inr: inr, status: 'Pending'
+      });
+      await sb.from('transactions').insert({ user_id: currentUser.id, type: 'withdraw', description: `Withdraw ₹${inr} (${method})`, coins: -coins });
+      setMsg('wdMsg', 'Withdrawal request submitted! Status: Pending.', true);
+      loadProfile();
+      loadMyWithdrawals();
+    }
+
+    async function loadMyWithdrawals() {
+      const { data } = await sb.from('withdrawals').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+      const el = document.getElementById('myWithdrawals');
+      if (!data || !data.length) { el.innerHTML = 'No withdrawals yet.'; return; }
+      el.innerHTML = data.map(w => `
+        <div class="list-item">
+          <span>₹${w.amount_inr} (${w.method})</span>
+          <span class="badge ${w.status === 'Approved' ? 'badge-approved' : 'badge-pending'}">${w.status}</span>
+        </div>
+      `).join('');
+    }
+
+    async function openInfoModal(type) {
+      toggleDrawer();
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+      if (type === 'history') {
+        title.innerText = 'Coin History';
+        const { data } = await sb.from('transactions').select('*').eq('user_id', currentUser.id).order('created_at', { ascending: false });
+        body.innerHTML = (!data || !data.length) ? 'No transactions yet.' : data.map(t => `
+          <div class="list-item">
+            <span>${t.description}</span>
+            <b style="color:${t.coins >= 0 ? '#34d399' : '#f87171'}">${t.coins >= 0 ? '+' : ''}${t.coins}</b>
+          </div>
+        `).join('');
+      } else if (type === 'terms') {
+        title.innerText = 'Terms & Conditions';
+        body.innerHTML = '<p>1. One account per user/device.<br>2. Self-referrals or fake clicks will lead to account ban.<br>3. Withdrawals are processed manually after verification (24-48 hrs).</p>';
+      } else if (type === 'privacy') {
+        title.innerText = 'Privacy Policy';
+        body.innerHTML = '<p>We only store your email, coins, and payout details to process your rewards safely. We never sell your personal data.</p>';
+      } else if (type === 'settings') {
+        title.innerText = 'Settings';
+        body.innerHTML = `<p><b>Email:</b> ${currentProfile.email}<br><b>Refer Code:</b> ${currentProfile.refer_code}</p>`;
+      }
+      document.getElementById('infoModal').classList.add('open');
+    }
+    function closeInfoModal() { document.getElementById('infoModal').classList.remove('open'); }
+
+    checkSession();
+  </script>
+
+  <!-- Adsterra Native Banner -->
+  <div style="margin: 15px auto;">
+    <script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/c0c626d5f3f5f4e8f1c7050ae6b5ab1c"></script>
+    <div id="container-c0c626d5f3f5f4e8f1c7050ae6b5ab1c"></div>
+  </div>
+
+  <!-- Adsterra Social Bar -->
+  <script data-cfasync="false" src="https://bauval.org/14/9a89909d83651895ae19cfc62fde0eb2"></script>
+</body>
+</html>
+
