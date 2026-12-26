@@ -194,7 +194,10 @@
       <h1>Reeltubify</h1>
       <p>Instagram & YouTube वीडियो बिना वॉटरमार्क डाउनलोड करें</p>
     </div>
-
+<button id="installAppBtn" style="display:none; width:100%; padding:12px; margin-bottom:14px; border:none; border-radius:12px; background:linear-gradient(135deg,#22c55e,#16a34a); color:#fff; font-weight:700; font-size:15px; cursor:pointer;">
+  📲 Install App
+</button>
+    
     <div class="tabs">
       <button id="tab-ig" class="tab-btn active-ig" onclick="switchTab('ig')">Instagram</button>
       <button id="tab-yt" class="tab-btn" onclick="switchTab('yt')">YouTube</button>
@@ -354,6 +357,29 @@
     navigator.serviceWorker.register('sw.js');
   }
 </script>
+  <script>
+  let deferredPrompt;
+  const installBtn = document.getElementById('installAppBtn');
+
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    installBtn.style.display = 'block';
+  });
+
+  installBtn.addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    }
+  });
+
+  window.addEventListener('appinstalled', () => {
+    installBtn.style.display = 'none';
+  });
+  </script>
   
 </body>
 </html>
