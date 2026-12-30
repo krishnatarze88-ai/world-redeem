@@ -7,6 +7,7 @@
   <title>Reeltubify - HD Video Downloader</title>
 
   <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <style>
@@ -15,7 +16,6 @@
       --card: #1a1a1a;
       --border: #2e2e2e;
       --yt-red: #ff0000;
-      --yt-red-dark: #cc0000;
       --text: #ffffff;
       --muted: #aaaaaa;
     }
@@ -23,7 +23,7 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 135px; /* सबसे नीचे Install बटन + Small Banner Add के लिए जगह */
+      padding-bottom: 135px; /* सबसे नीचे Install बटन + 320x50 Banner के लिए जगह */
       min-height: 100vh;
     }
 
@@ -90,7 +90,7 @@
     .msg.err { color: #ff5252; }
     .msg.ok { color: #4ade80; }
 
-    /* क्वालिटी ऑप्शन लिस्ट (360p, 480p, 720p, 1080p, 4K) */
+    /* क्वालिटी ऑप्शन लिस्ट */
     .quality-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .quality-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -106,14 +106,14 @@
     }
     .q-dl-btn:active { transform: scale(0.96); }
 
-    /* बैक आने पर दिखने वाला बड़ा बैनर ऐड + डाउनलोड बटन */
+    /* ऐड से बैक आने पर दिखने वाला बड़ा बैनर (300x250) + डाउनलोड बटन */
     .final-dl-section { display: none; text-align: center; }
     .final-dl-section.show { display: block; }
     .big-banner-box {
-      width: 100%; min-height: 250px;
-      background: #0a0a0a; border: 1px dashed #444;
+      width: 100%; min-height: 256px;
+      background: #0a0a0a; border: 1px solid #333;
       border-radius: 12px; margin-bottom: 14px;
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center;
       overflow: hidden;
     }
     .btn-download-now {
@@ -123,7 +123,7 @@
       box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
     }
 
-    /* सबसे नीचे रंग बदलने वाला आकर्षक Install App बटन */
+    /* सबसे नीचे रंग बदलने वाला Install App बटन */
     @keyframes rgbShift {
       0% { background-position: 0% 50%; }
       50% { background-position: 100% 50%; }
@@ -144,7 +144,7 @@
       background-size: 300% 300%;
       animation: rgbShift 4s ease infinite;
       box-shadow: 0 6px 20px rgba(255, 0, 0, 0.45);
-      display: none; /* इंस्टॉल होने के बाद अपने आप गायब हो जाएगा */
+      display: none;
     }
 
     /* सबसे नीचे फिक्स्ड छोटा बैनर ऐड (320x50) */
@@ -153,7 +153,7 @@
       height: 56px; background: #050505;
       border-top: 1px solid var(--border);
       display: flex; align-items: center; justify-content: center;
-      font-size: 11px; color: var(--muted); overflow: hidden;
+      overflow: hidden;
     }
   </style>
 </head>
@@ -175,8 +175,8 @@
     <!-- लिंक इनपुट कार्ड -->
     <div class="card">
       <input class="input" id="videoUrl" type="url" placeholder="Paste YouTube video link here..." />
-      <button class="btn-red" id="fetchBtn" onclick="fetchQualities()">Get Download Options</button>
-      <div class="msg" id="statusMsg">लिंक पेस्ट करें और अपनी पसंद की क्वालिटी (360p से 4K तक) चुनें।</div>
+      <button class="btn-red" id="fetchBtn" onclick="fetchVideo()">Get Download Options</button>
+      <div class="msg" id="statusMsg">लिंक पेस्ट करें और अपनी पसंद की क्वालिटी चुनें।</div>
     </div>
 
     <!-- क्वालिटी लिस्ट कार्ड (4-5 ऑप्शन) -->
@@ -186,16 +186,24 @@
       <div class="quality-list" id="qualityList"></div>
     </div>
 
-    <!-- ऐड से बैक आने के बाद दिखने वाला बड़ा बैनर ऐड + Download Video बटन -->
+    <!-- ऐड से बैक आने के बाद दिखने वाला बड़ा बैनर (300x250) + Download Video बटन -->
     <div class="card final-dl-section" id="finalDownloadCard">
       <div style="font-size:14px; font-weight:700; color:#4ade80; margin-bottom:10px;" id="selectedQualityLabel">
         ✅ Video Ready to Download
       </div>
 
-      <!-- बड़ा बैनर ऐड (300x250) -->
-      <div class="big-banner-box" id="bigBannerSlot">
-        <!-- अपना Adsterra 300x250 Banner या Native Banner कोड यहाँ पेस्ट करें -->
-        <span style="font-size:12px; color:#777;">📢 Big Banner Ad Space (300×250)</span>
+      <!-- असली Adsterra Banner 300x250 -->
+      <div class="big-banner-box">
+        <script>
+          atOptions = {
+            'key' : 'a5aab04e6d65d87ca65f55a2d2b3e937',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bauval.org/22/a5aab04e6d65d87ca65f55a2d2b3e937"></script>
       </div>
 
       <button class="btn-download-now" onclick="startRealDownload()">
@@ -211,37 +219,41 @@
     </button>
   </div>
 
-  <!-- सबसे नीचे सबसे छोटा बैनर ऐड (320x50) -->
-  <div class="small-bottom-banner" id="smallBannerSlot">
-    <!-- अपना Adsterra 320x50 Banner कोड नीचे वाली लाइन हटाकर पेस्ट करें -->
-    <span>📢 Small Banner Ad Space (320×50)</span>
+  <!-- सबसे नीचे असली Adsterra Banner 320x50 -->
+  <div class="small-bottom-banner">
+    <script>
+      atOptions = {
+        'key' : 'b73826b9af0e1aafa538de4b3ca9d659',
+        'format' : 'iframe',
+        'height' : 50,
+        'width' : 320,
+        'params' : {}
+      };
+    </script>
+    <script data-cfasync="false" src="https://bauval.org/22/b73826b9af0e1aafa538de4b3ca9d659"></script>
   </div>
 
   <script>
-    // यहाँ अपना Adsterra Smartlink डालें
+    // ======= आपकी असली RapidAPI डिटेल्स व Adsterra Smartlink =======
+    const RAPIDAPI_KEY = '9e32a237c2msh712fa3fe6087d3fp16f1e9jsnacf69100b937';
+    const RAPIDAPI_HOST = 'instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com';
     const SMARTLINK_URL = 'https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13';
+    // ===============================================================
 
     let currentPlatform = 'youtube';
-    let selectedUrl = '';
+    let selectedDownloadUrl = '';
     let deferredPrompt = null;
 
-    // 1. सबसे नीचे वाला Install App बटन (इंस्टॉल होने के बाद अपने आप गायब हो जाएगा)
+    // 1. PWA Install App बटन (इंस्टॉल होने के बाद अपने आप गायब हो जाएगा)
     const installBtn = document.getElementById('installAppBtn');
     const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
 
     if (!isInstalled) {
-      // ब्राउज़र सपोर्ट होने पर ऑटोमैटिक दिखाएं
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         deferredPrompt = e;
         installBtn.style.display = 'block';
       });
-      // फ़ॉलबैक: अगर मोबाइल Chrome में prompt देर से आए तब भी बटन दिखे
-      setTimeout(() => {
-        if (!isInstalled && !window.matchMedia('(display-mode: standalone)').matches) {
-          installBtn.style.display = 'block';
-        }
-      }, 1000);
     }
 
     window.addEventListener('appinstalled', () => {
@@ -256,7 +268,7 @@
         if (outcome === 'accepted') installBtn.style.display = 'none';
         deferredPrompt = null;
       } else {
-        alert('ऐप इंस्टॉल करने के लिए Chrome में ऊपर दाईं ओर 3 डॉट्स (⋮) पर दबाएं और "Install app" या "Add to Home screen" चुनें।');
+        alert('ऐप इंस्टॉल करने के लिए Chrome में ऊपर 3 डॉट्स (⋮) पर दबाएं और "Install app" चुनें।');
       }
     }
 
@@ -281,39 +293,104 @@
       el.className = 'msg ' + type;
     }
 
-    // 3. लिंक डालते ही 4-5 क्वालिटी ऑप्शन दिखाएं
-    function fetchQualities() {
+    function formatBytes(bytes) {
+      if (!bytes || isNaN(bytes)) return '';
+      const mb = bytes / (1024 * 1024);
+      return mb >= 1 ? `~${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
+    }
+
+    // 3. असली RapidAPI कॉल (YouTube & Instagram दोनों के लिए)
+    async function fetchVideo() {
       const url = document.getElementById('videoUrl').value.trim();
       if (!url) return setMsg('कृपया पहले वीडियो का लिंक पेस्ट करें!', 'err');
 
+      const btn = document.getElementById('fetchBtn');
+      btn.disabled = true;
+      btn.innerText = 'Fetching...';
+      document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.remove('show');
+      setMsg('वीडियो की जानकारी और क्वालिटी निकाली जा रही है...');
+
+      const headers = {
+        'x-rapidapi-key': RAPIDAPI_KEY,
+        'x-rapidapi-host': RAPIDAPI_HOST
+      };
+
+      try {
+        let items = [];
+
+        if (currentPlatform === 'instagram') {
+          const apiUrl = `https://${RAPIDAPI_HOST}/fetch?url=${encodeURIComponent(url)}`;
+          const res = await fetch(apiUrl, { method: 'GET', headers });
+          const data = await res.json();
+
+          // अलग-अलग रिस्पॉन्स फ़ॉर्मेट से असली डाउनलोड लिंक निकालें
+          const rawUrl = data.media || data.url || data.download_url ||
+            (Array.isArray(data.result) && data.result[0]?.url) ||
+            (Array.isArray(data.data) && data.data[0]?.url) ||
+            (Array.isArray(data.items) && data.items[0]?.url) ||
+            data?.data?.url;
+
+          if (Array.isArray(data.data) && data.data.length > 0) {
+            items = data.data.map((m, i) => ({
+              label: m.quality || `HD Video ${i + 1}`,
+              size: formatBytes(m.size) || 'Direct MP4',
+              dlUrl: m.url || m.download_url || rawUrl
+            })).filter(x => x.dlUrl);
+          } else if (rawUrl) {
+            items = [{ label: 'Original HD Quality', size: 'Direct MP4', dlUrl: rawUrl }];
+          }
+        } else {
+          // YouTube: /youtube/info से सारी क्वालिटी और फ़ाइल साइज़ निकालें
+          const apiUrl = `https://${RAPIDAPI_HOST}/youtube/info?url=${encodeURIComponent(url)}`;
+          const res = await fetch(apiUrl, { method: 'GET', headers });
+          const data = await res.json();
+
+          const formats = data.formats || data.videos || data.data?.formats || [];
+          if (Array.isArray(formats) && formats.length > 0) {
+            // 360p, 480p, 720p, 1080p, 4K में से साफ़ ऑप्शन चुनें
+            const filtered = formats.filter(f => f.url || f.download_url).slice(0, 6);
+            items = filtered.map(f => ({
+              label: f.quality || f.qualityLabel || f.resolution || (f.ext ? f.ext.toUpperCase() : 'Video'),
+              size: formatBytes(f.filesize || f.contentLength || f.size) || 'MP4 Video',
+              dlUrl: f.url || f.download_url
+            }));
+          } else if (data.url || data.download_url) {
+            items = [{ label: 'HD Video', size: 'MP4 Video', dlUrl: data.url || data.download_url }];
+          }
+        }
+
+        if (!items.length) {
+          setMsg('इस लिंक से डाउनलोड लिंक नहीं मिला। कृपया पब्लिक वीडियो का सही लिंक डालें।', 'err');
+          return;
+        }
+
+        renderQualities(items);
+        setMsg('नीचे से अपनी पसंद की क्वालिटी चुनें।', 'ok');
+      } catch (err) {
+        console.error(err);
+        setMsg('API से कनेक्ट करने में दिक्कत आई। कृपया थोड़ी देर बाद दोबारा कोशिश करें।', 'err');
+      } finally {
+        btn.disabled = false;
+        btn.innerText = 'Get Download Options';
+      }
+    }
+
+    function renderQualities(items) {
       const list = document.getElementById('qualityList');
       list.innerHTML = '';
-
-      const options = currentPlatform === 'youtube' ? [
-        { label: '360p (Low Data)', size: '~35 MB' },
-        { label: '480p (Medium)', size: '~65 MB' },
-        { label: '720p HD', size: '~120 MB' },
-        { label: '1080p Full HD', size: '~220 MB' },
-        { label: '4K Ultra HD', size: '~500 MB' }
-      ] : [
-        { label: '360p SD (Low Data)', size: '~10 MB' },
-        { label: '720p HD', size: '~22 MB' },
-        { label: '1080p Original HD', size: '~40 MB' }
-      ];
-
       document.getElementById('qualityTitle').innerText =
         currentPlatform === 'youtube' ? 'Choose YouTube Quality' : 'Choose Instagram Quality';
 
-      options.forEach(opt => {
+      items.forEach(opt => {
         const div = document.createElement('div');
         div.className = 'quality-item';
         div.innerHTML = `
           <div class="q-info">
             <b>${opt.label}</b>
-            <span>अनुमानित साइज़: ${opt.size}</span>
+            <span>साइज़: ${opt.size}</span>
           </div>
-          <button class="q-dl-btn" onclick="openAdAndShowFinal('${encodeURIComponent(url)}', '${opt.label}')">
+          <button class="q-dl-btn" onclick="openAdAndShowFinal('${encodeURIComponent(opt.dlUrl)}', '${opt.label}')">
             Download
           </button>
         `;
@@ -321,26 +398,24 @@
       });
 
       document.getElementById('qualityCard').style.display = 'block';
-      setMsg('नीचे से कोई एक क्वालिटी चुनें।', 'ok');
     }
 
-    // 4. बिना किसी टाइमर के डायरेक्ट ऐड खुलेगा, और वापस ऐप में बड़ा बैनर + Download Video Now दिखेगा
+    // 4. बिना टाइमर के डायरेक्ट ऐड खुलेगा, वापस आने पर बड़ा 300x250 बैनर + असली Download बटन दिखेगा
     function openAdAndShowFinal(encodedUrl, qualityLabel) {
-      selectedUrl = decodeURIComponent(encodedUrl);
+      selectedDownloadUrl = decodeURIComponent(encodedUrl);
       document.getElementById('selectedQualityLabel').innerText = `✅ ${qualityLabel} तैयार है — नीचे से डाउनलोड करें`;
       document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.add('show');
 
-      // डायरेक्ट Adsterra Smartlink खोलें (बिना टाइमर के)
       if (SMARTLINK_URL) {
         window.open(SMARTLINK_URL, '_blank');
       }
     }
 
-    // 5. बड़े बैनर के नीचे वाला असली डाउनलोड बटन
+    // 5. असली वीडियो फ़ाइल (MP4) डाउनलोड करें
     function startRealDownload() {
-      if (selectedUrl) {
-        window.open(selectedUrl, '_blank');
+      if (selectedDownloadUrl) {
+        window.open(selectedDownloadUrl, '_blank');
       }
     }
   </script>
