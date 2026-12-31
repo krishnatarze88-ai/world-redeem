@@ -1,21 +1,22 @@
 {
-  "name": "Reeltubify - Video Downloader",
+  "name": "Reeltubify - HD Video Downloader",
   "short_name": "Reeltubify",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#0f172a",
-  "orientation": "portrait",
+  "background_color": "#0f0f0f",
+  "theme_color": "#0f0f0f",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./1798722281975.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./1798722281975.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }
