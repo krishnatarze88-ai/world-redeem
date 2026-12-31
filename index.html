@@ -189,10 +189,8 @@
             return;
           }
           items = [
-            { label: 'MP4 Low Quality (360p)', size: 'Low Data', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '360' },
-            { label: 'MP4 Medium Quality (720p HD)', size: 'Balanced', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '720' },
-            { label: 'MP4 High / Original (1080p)', size: 'Best Quality', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '1080' },
-            { label: 'MP3 Audio (High)', size: 'Audio Only', dlUrl: direct, sourceUrl: url, format: 'mp3', qualityCode: 'mp3' }
+            { label: 'MP4 Video (Original Quality)', size: 'Audio + Video', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '720' },
+            { label: 'MP3 Audio (Info)', size: 'API Limit', dlUrl: direct, sourceUrl: url, format: 'mp3', qualityCode: 'mp3' }
           ];
         } else {
           const vid = extractYoutubeId(url);
@@ -201,11 +199,11 @@
             return;
           }
           items = [
-            { label: 'MP4 Low Quality (360p)', size: 'Low Data', dlUrl: null, sourceUrl: url, format: 'mp4', qualityCode: '360' },
-            { label: 'MP4 Medium Quality (720p HD)', size: 'Balanced', dlUrl: null, sourceUrl: url, format: 'mp4', qualityCode: '720' },
-            { label: 'MP4 High Quality (1080p)', size: 'Best Quality', dlUrl: null, sourceUrl: url, format: 'mp4', qualityCode: '1080' },
-            { label: 'MP3 Audio (Low - 64 kbps)', size: 'Audio', dlUrl: null, sourceUrl: url, format: 'mp3', qualityCode: '64' },
-            { label: 'MP3 Audio (Medium - 128 kbps)', size: 'Audio', dlUrl: null, sourceUrl: url, format: 'mp3', qualityCode: '128' },
+            { label: 'MP4 Low Quality (360p)', size: 'Audio + Video', dlUrl: null, sourceUrl: url, format: 'mp4', qualityCode: '360' },
+            { label: 'MP4 Medium Quality (720p HD)', size: 'Audio + Video', dlUrl: null, sourceUrl: url, format: 'mp4', qualityCode: '720' },
+            { label: 'MP4 High Quality (1080p)', size: 'Best Available', dlUrl: null, sourceUrl: url, format: 'mp4', qualityCode: '1080' },
+            { label: 'MP3 Audio (Low - 64 kbps)', size: 'Audio Only', dlUrl: null, sourceUrl: url, format: 'mp3', qualityCode: '64' },
+            { label: 'MP3 Audio (Medium - 128 kbps)', size: 'Audio Only', dlUrl: null, sourceUrl: url, format: 'mp3', qualityCode: '128' },
             { label: 'MP3 Audio (High - 320 kbps)', size: 'Best Audio', dlUrl: null, sourceUrl: url, format: 'mp3', qualityCode: '320' }
           ];
         }
@@ -249,7 +247,12 @@
       if (!selectedItem) return;
       const dlBtn = document.getElementById('finalDlBtn');
 
+      // Instagram के लिए
       if (selectedItem.dlUrl) {
+        if (selectedItem.format === 'mp3') {
+          alert('ध्यान दें: Instagram की यह API केवल MP4 वीडियो देती है, इसलिए सिर्फ MP3 ऑडियो अलग से डाउनलोड नहीं हो सकता।');
+          return;
+        }
         window.open(selectedItem.dlUrl, '_blank');
         return;
       }
@@ -275,11 +278,16 @@
 
         let finalUrl = null;
         if (selectedItem.format === 'mp3' && data.audios?.items?.length) {
+          // सिर्फ ऑडियो (MP3) के लिए
           finalUrl = data.audios.items[0].url;
         } else if (data.videos?.items?.length) {
+          // MP4 में आवाज + वीडियो दोनों चाहिए, इसलिए सिर्फ hasAudio वाले वीडियो चुनें
+          const withAudio = data.videos.items.filter(v => v.hasAudio === true && v.url);
+          const listToSearch = withAudio.length > 0 ? withAudio : data.videos.items;
+
           const targetQ = String(selectedItem.qualityCode).replace('p', '');
-          const matched = data.videos.items.find(v => v.quality && String(v.quality).includes(targetQ));
-          finalUrl = matched ? matched.url : data.videos.items[0].url;
+          const matched = listToSearch.find(v => v.quality && String(v.quality).includes(targetQ));
+          finalUrl = matched ? matched.url : listToSearch[0].url;
         }
 
         if (!finalUrl) finalUrl = findFirstMediaUrl(data);
