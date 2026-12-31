@@ -27,7 +27,7 @@
       min-height: 100vh;
     }
 
-    /* टॉप हेडर (आपकी यही YouTube Style थीम) */
+    /* टॉप हेडर (YouTube Style) */
     .header {
       position: sticky; top: 0; z-index: 40;
       background: rgba(15, 15, 15, 0.96);
@@ -85,7 +85,7 @@
     .msg.err { color: #ff5252; }
     .msg.ok { color: #4ade80; }
 
-    /* क्वालिटी लिस्ट (360p, 480p, 720p, 1080p, MP3) */
+    /* 6 क्वालिटी ऑप्शन (3 MP4 + 3 MP3) */
     .quality-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .quality-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -158,11 +158,11 @@
     <div class="card">
       <input class="input" id="videoUrl" type="url" placeholder="Paste YouTube video / Shorts link here..." />
       <button class="btn-red" id="fetchBtn" onclick="fetchVideo()">Get Download Options</button>
-      <div class="msg" id="statusMsg">लिंक पेस्ट करें और अपनी पसंद की क्वालिटी चुनें।</div>
+      <div class="msg" id="statusMsg">लिंक पेस्ट करें और MP4 या MP3 की 6 क्वालिटी चुनें।</div>
     </div>
 
     <div class="card" id="qualityCard" style="display:none;">
-      <div style="font-size:15px; font-weight:800; margin-bottom:4px;" id="qualityTitle">Select Video Quality</div>
+      <div style="font-size:15px; font-weight:800; margin-bottom:4px;" id="qualityTitle">Select Quality (MP4 / MP3)</div>
       <div style="font-size:12px; color:var(--muted);">क्वालिटी दबाएं → ऐड खुलेगा → बैक आने पर नीचे Download Video बटन मिलेगा।</div>
       <div class="quality-list" id="qualityList"></div>
     </div>
@@ -184,7 +184,7 @@
         <script data-cfasync="false" src="https://bauval.org/22/a5aab04e6d65d87ca65f55a2d2b3e937"></script>
       </div>
       <button class="btn-download-now" id="finalDlBtn" onclick="startRealDownload()">
-        ⬇ Download Video Now
+        ⬇ Download Now
       </button>
     </div>
   </div>
@@ -261,13 +261,6 @@
       el.className = 'msg ' + type;
     }
 
-    function formatBytes(bytes) {
-      if (!bytes || isNaN(bytes)) return '';
-      const mb = bytes / (1024 * 1024);
-      return mb >= 1 ? `~${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
-    }
-
-    // YouTube Shorts या youtu.be लिंक को मानक watch?v= लिंक में बदलें
     function normalizeYouTubeUrl(rawUrl) {
       const shortsMatch = rawUrl.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]+)/i);
       if (shortsMatch && shortsMatch[1]) {
@@ -314,7 +307,7 @@
       btn.innerText = 'Checking...';
       document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.remove('show');
-      setMsg('वीडियो की जानकारी और क्वालिटी ऑप्शन लोड हो रहे हैं...');
+      setMsg('वीडियो की जानकारी और 6 क्वालिटी ऑप्शन लोड हो रहे हैं...');
 
       const headers = {
         'x-rapidapi-key': RAPIDAPI_KEY,
@@ -330,47 +323,32 @@
           const direct = findFirstMediaUrl(data);
 
           if (direct) {
-            items = [{ label: 'Original HD Quality', size: 'Direct MP4', dlUrl: direct, sourceUrl: url, qualityCode: 'hd' }];
+            items = [
+              { label: 'MP4 Low Quality (360p)', size: 'Low Data', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '360p' },
+              { label: 'MP4 Medium Quality (720p HD)', size: 'Balanced', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '720p' },
+              { label: 'MP4 High / Original (1080p - 4K)', size: 'Best Quality', dlUrl: direct, sourceUrl: url, format: 'mp4', qualityCode: '1080p' },
+              { label: 'MP3 Audio (Low - 64 kbps)', size: '~1-2 MB', dlUrl: direct, sourceUrl: url, format: 'mp3', qualityCode: '64' },
+              { label: 'MP3 Audio (Medium - 128 kbps)', size: '~2-4 MB', dlUrl: direct, sourceUrl: url, format: 'mp3', qualityCode: '128' },
+              { label: 'MP3 Audio (High - 320 kbps)', size: '~4-8 MB', dlUrl: direct, sourceUrl: url, format: 'mp3', qualityCode: '320' }
+            ];
           } else {
             setMsg('Instagram लिंक से वीडियो नहीं मिला। कृपया पब्लिक रील/वीडियो लिंक जांचें।', 'err');
             return;
           }
         } else {
-          // Shorts लिंक को watch?v= में बदलकर API को भेजें
           const cleanUrl = normalizeYouTubeUrl(url);
-
-          try {
-            const res = await fetch(`https://${RAPIDAPI_HOST}/youtube/info?url=${encodeURIComponent(cleanUrl)}`, { method: 'GET', headers });
-            const data = await res.json();
-            const rawFormats = data.formats || data.adaptiveFormats || data.videos || data.data?.formats || [];
-
-            if (Array.isArray(rawFormats) && rawFormats.length > 0) {
-              items = rawFormats.slice(0, 6).map(f => ({
-                label: f.quality || f.qualityLabel || f.resolution || 'MP4 Video',
-                size: formatBytes(f.filesize || f.contentLength || f.size) || 'MP4',
-                dlUrl: (f.url && !f.url.includes('youtube.com/')) ? f.url : null,
-                sourceUrl: cleanUrl,
-                qualityCode: (f.quality || f.qualityLabel || '720p').toString()
-              }));
-            }
-          } catch (e) {
-            console.warn('Info fallback:', e);
-          }
-
-          // अगर /youtube/info से खाली लिस्ट आए तो सीधे 5 स्टैंडर्ड ऑप्शन दिखाएं
-          if (!items.length) {
-            items = [
-              { label: '360p (Low Data)', size: '~35 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '360p' },
-              { label: '480p (Medium)', size: '~65 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '480p' },
-              { label: '720p HD', size: '~120 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '720p' },
-              { label: '1080p Full HD', size: '~220 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '1080p' },
-              { label: 'MP3 Audio', size: '~5 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: 'mp3' }
-            ];
-          }
+          items = [
+            { label: 'MP4 Low Quality (360p)', size: 'Low Data', dlUrl: null, sourceUrl: cleanUrl, format: 'mp4', qualityCode: '360' },
+            { label: 'MP4 Medium Quality (720p HD)', size: 'Balanced HD', dlUrl: null, sourceUrl: cleanUrl, format: 'mp4', qualityCode: '720' },
+            { label: 'MP4 High / 4K Quality (1080p - 4K)', size: 'Ultra HD', dlUrl: null, sourceUrl: cleanUrl, format: 'mp4', qualityCode: '1080' },
+            { label: 'MP3 Audio (Low - 64 kbps)', size: 'Low Size', dlUrl: null, sourceUrl: cleanUrl, format: 'mp3', qualityCode: 'mp3' },
+            { label: 'MP3 Audio (Medium - 128 kbps)', size: 'Good Audio', dlUrl: null, sourceUrl: cleanUrl, format: 'mp3', qualityCode: 'mp3' },
+            { label: 'MP3 Audio (High - 320 kbps)', size: 'HD Audio', dlUrl: null, sourceUrl: cleanUrl, format: 'mp3', qualityCode: 'mp3' }
+          ];
         }
 
         renderQualities(items);
-        setMsg('नीचे से अपनी पसंद की क्वालिटी चुनें!', 'ok');
+        setMsg('नीचे से MP4 या MP3 की पसंद की क्वालिटी चुनें!', 'ok');
       } catch (err) {
         console.error(err);
         setMsg('API से कनेक्ट करने में दिक्कत आई। कृपया दोबारा कोशिश करें।', 'err');
@@ -384,7 +362,7 @@
       const list = document.getElementById('qualityList');
       list.innerHTML = '';
       document.getElementById('qualityTitle').innerText =
-        currentPlatform === 'youtube' ? 'Choose YouTube Quality' : 'Choose Instagram Quality';
+        currentPlatform === 'youtube' ? 'YouTube — Choose MP4 / MP3' : 'Instagram — Choose MP4 / MP3';
 
       items.forEach((opt) => {
         const div = document.createElement('div');
@@ -430,6 +408,10 @@
       dlBtn.disabled = true;
       dlBtn.innerText = 'Preparing Download...';
       try {
+        const payload = selectedItem.format === 'mp3'
+          ? { url: selectedItem.sourceUrl, format: 'mp3' }
+          : { url: selectedItem.sourceUrl, format: 'mp4', quality: selectedItem.qualityCode };
+
         const res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
           method: 'POST',
           headers: {
@@ -437,23 +419,37 @@
             'x-rapidapi-host': RAPIDAPI_HOST,
             'Content-Type': 'application/json'
           },
-          body: JSON.stringify({
-            url: selectedItem.sourceUrl,
-            quality: selectedItem.qualityCode
-          })
+          body: JSON.stringify(payload)
         });
         const data = await res.json();
         const finalUrl = findFirstMediaUrl(data);
+
         if (finalUrl) {
           window.open(finalUrl, '_blank');
         } else {
-          alert('इस क्वालिटी का लिंक अभी तैयार नहीं हुआ। कृपया 720p या 360p चुनकर दोबारा कोशिश करें।');
+          const retryRes = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
+            method: 'POST',
+            headers: {
+              'x-rapidapi-key': RAPIDAPI_KEY,
+              'x-rapidapi-host': RAPIDAPI_HOST,
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ url: selectedItem.sourceUrl })
+          });
+          const retryData = await retryRes.json();
+          const retryUrl = findFirstMediaUrl(retryData);
+          if (retryUrl) {
+            window.open(retryUrl, '_blank');
+          } else {
+            alert('API से अभी इस लिंक का डायरेक्ट वीडियो नहीं मिला। कृपया कोई दूसरा पब्लिक वीडियो लिंक टेस्ट करें।');
+          }
         }
       } catch (e) {
+        console.error(e);
         alert('डाउनलोड लिंक बनाने में एरर आया। कृपया थोड़ी देर बाद कोशिश करें।');
       } finally {
         dlBtn.disabled = false;
-        dlBtn.innerText = '⬇ Download Video Now';
+        dlBtn.innerText = '⬇ Download Now';
       }
     }
   </script>
