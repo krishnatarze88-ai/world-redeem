@@ -399,7 +399,7 @@
       }
     }
 
-    async function startRealDownload() {
+        async function startRealDownload() {
       if (!selectedItem) return;
       const dlBtn = document.getElementById('finalDlBtn');
 
@@ -410,51 +410,62 @@
 
       dlBtn.disabled = true;
       dlBtn.innerText = 'Preparing Download...';
+
+      const baseHeaders = {
+        'x-rapidapi-key': RAPIDAPI_KEY,
+        'x-rapidapi-host': RAPIDAPI_HOST,
+        'Content-Type': 'application/json'
+      };
+
       try {
-        const payload = selectedItem.format === 'mp3'
-          ? { url: selectedItem.sourceUrl, format: 'mp3' }
-          : { url: selectedItem.sourceUrl, format: 'mp4', quality: selectedItem.qualityCode };
-
-        const res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
+        const qVal = selectedItem.format === 'mp3' ? 'mp3' : (selectedItem.qualityCode.toString().includes('p') ? selectedItem.qualityCode : selectedItem.qualityCode + 'p');
+        let res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
           method: 'POST',
-          headers: {
-            'x-rapidapi-key': RAPIDAPI_KEY,
-            'x-rapidapi-host': RAPIDAPI_HOST,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify(payload)
+          headers: baseHeaders,
+          body: JSON.stringify({
+            url: selectedItem.sourceUrl,
+            format: selectedItem.format,
+            quality: qVal
+          })
         });
-        const data = await res.json();
-        const finalUrl = findFirstMediaUrl(data);
+        let data = await res.json();
+        let finalUrl = findFirstMediaUrl(data);
 
-        if (finalUrl) {
-          window.open(finalUrl, '_blank');
-        } else {
-          const retryRes = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
+        if (!finalUrl) {
+          res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
             method: 'POST',
-            headers: {
-              'x-rapidapi-key': RAPIDAPI_KEY,
-              'x-rapidapi-host': RAPIDAPI_HOST,
-              'Content-Type': 'application/json'
-            },
+            headers: baseHeaders,
             body: JSON.stringify({ url: selectedItem.sourceUrl })
           });
-          const retryData = await retryRes.json();
-          const retryUrl = findFirstMediaUrl(retryData);
-          if (retryUrl) {
-            window.open(retryUrl, '_blank');
-          } else {
-            alert('API से अभी इस लिंक का डायरेक्ट वीडियो नहीं मिला। कृपया कोई दूसरा पब्लिक वीडियो लिंक टेस्ट करें।');
+          data = await res.json();
+          finalUrl = findFirstMediaUrl(data);
+        }
+
+        if (!finalUrl) {
+          const infoRes = await fetch(`https://${RAPIDAPI_HOST}/youtube/info?url=${encodeURIComponent(selectedItem.sourceUrl)}`, {
+            method: 'GET',
+            headers: {
+              'x-rapidapi-key': RAPIDAPI_KEY,
+              'x-rapidapi-host': RAPIDAPI_HOST
+            }
+          });
+          const infoData = await infoRes.json();
+          finalUrl = findFirstMediaUrl(infoData);
+          if (!finalUrl) {
+            alert('API Reply: ' + (infoData.message || infoData.error || JSON.stringify(infoData).slice(0, 200)));
+            return;
           }
         }
+
+        window.open(finalUrl, '_blank');
       } catch (e) {
-        console.error(e);
-        alert('डाउनलोड लिंक बनाने में एरर आया। कृपया थोड़ी देर बाद कोशिश करें।');
+        alert('Error: ' + e.message);
       } finally {
         dlBtn.disabled = false;
         dlBtn.innerText = '⬇ Download Now';
       }
     }
+
   </script>
 </body>
 </html>
