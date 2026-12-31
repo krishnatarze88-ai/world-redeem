@@ -412,7 +412,7 @@
       }
     }
 
-            async function startRealDownload() {
+                async function startRealDownload() {
       if (!selectedItem) return;
       const dlBtn = document.getElementById('finalDlBtn');
 
@@ -425,15 +425,19 @@
       dlBtn.innerText = 'Preparing Download...';
 
       try {
-        const ytMatch = selectedItem.sourceUrl.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+        // लिंक से 11-अक्षर की YouTube ID साफ़ निकालें
+        const cleanUrl = selectedItem.sourceUrl.trim();
+        const ytMatch = cleanUrl.match(/(?:v=|shorts\/|youtu\.be\/|embed\/)([a-zA-Z0-9_-]{11})/);
         if (!ytMatch || !ytMatch[1]) {
-          alert('कृपया सही YouTube वीडियो या Shorts लिंक डालें।');
+          alert('सही YouTube लिंक नहीं मिला।');
           return;
         }
         const videoId = ytMatch[1];
 
         const ytHost = 'youtube-media-downloader.p.rapidapi.com';
-        const res = await fetch(`https://${ytHost}/v2/video/details?videoId=${videoId}&urlAccess=normal&videos=auto&audios=auto`, {
+        const apiUrl = `https://${ytHost}/v2/video/details?videoId=${videoId}&urlAccess=normal&videos=true&audios=true`;
+
+        const res = await fetch(apiUrl, {
           method: 'GET',
           headers: {
             'x-rapidapi-key': RAPIDAPI_KEY,
@@ -443,9 +447,9 @@
         const data = await res.json();
 
         let finalUrl = null;
-        if (selectedItem.format === 'mp3' && data.audios && Array.isArray(data.audios.items) && data.audios.items.length > 0) {
+        if (selectedItem.format === 'mp3' && data.audios?.items?.length) {
           finalUrl = data.audios.items[0].url;
-        } else if (data.videos && Array.isArray(data.videos.items) && data.videos.items.length > 0) {
+        } else if (data.videos?.items?.length) {
           const targetQ = String(selectedItem.qualityCode).replace('p', '');
           const matched = data.videos.items.find(v => v.quality && String(v.quality).includes(targetQ));
           finalUrl = matched ? matched.url : data.videos.items[0].url;
@@ -458,7 +462,7 @@
         if (finalUrl) {
           window.open(finalUrl, '_blank');
         } else {
-          alert('API Reply: ' + (data.message || data.error || JSON.stringify(data).slice(0, 200)));
+          alert('ID: ' + videoId + ' | API: ' + JSON.stringify(data).slice(0, 180));
         }
       } catch (e) {
         alert('Error: ' + e.message);
@@ -467,7 +471,6 @@
         dlBtn.innerText = '⬇ Download Now';
       }
     }
-
 
   </script>
 </body>
