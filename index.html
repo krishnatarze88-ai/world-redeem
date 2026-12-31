@@ -5,14 +5,33 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reeltubify - Video & Audio Downloader</title>
   <link rel="manifest" href="manifest.json" />
-  <meta name="theme-color" content="#ff0033" />
+  <meta name="theme-color" id="themeColorMeta" content="#ff0033" />
   <style>
+    :root {
+      --accent: #ff0033;
+      --accent-bg: #ff0033;
+    }
+    body.instagram-theme {
+      --accent: #e1306c;
+      --accent-bg: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: #0f0f0f; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; }
+    body { background: #0f0f0f; color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 16px; transition: background 0.3s ease; }
     .container { width: 100%; max-width: 480px; }
     header { display: flex; align-items: center; justify-content: space-between; padding: 10px 0 18px; }
     .brand { display: flex; align-items: center; gap: 10px; font-size: 22px; font-weight: 800; }
-    .logo-box { background: #ff0033; color: #fff; width: 38px; height: 28px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 14px; }
+    .logo-box {
+      background: var(--accent-bg);
+      color: #fff;
+      width: 38px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      transition: all 0.3s ease;
+    }
     #installBtn {
       display: none;
       border: none;
@@ -28,12 +47,12 @@
     }
     @keyframes shift { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
-    .tab { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2c2c2c; background: #1a1a1a; color: #bbb; font-weight: 700; cursor: pointer; text-align: center; }
-    .tab.active { background: #ff0033; color: #fff; border-color: #ff0033; }
+    .tab { flex: 1; padding: 10px; border-radius: 10px; border: 1px solid #2c2c2c; background: #1a1a1a; color: #bbb; font-weight: 700; cursor: pointer; text-align: center; transition: all 0.25s ease; }
+    .tab.active { background: var(--accent-bg); color: #fff; border-color: transparent; }
     .card { background: #181818; border: 1px solid #2a2a2a; border-radius: 14px; padding: 16px; margin-bottom: 14px; }
     input[type="text"] { width: 100%; padding: 13px; border-radius: 10px; border: 1px solid #333; background: #0f0f0f; color: #fff; font-size: 15px; margin-bottom: 12px; outline: none; }
-    input[type="text"]:focus { border-color: #ff0033; }
-    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; color: #fff; background: #ff0033; }
+    input[type="text"]:focus { border-color: var(--accent); }
+    .btn { width: 100%; padding: 13px; border: none; border-radius: 10px; font-size: 16px; font-weight: 700; cursor: pointer; color: #fff; background: var(--accent-bg); transition: all 0.25s ease; }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
     .btn-green { background: #00a854; margin-top: 10px; }
     .msg { text-align: center; margin-top: 10px; font-size: 14px; color: #4ade80; }
@@ -42,7 +61,7 @@
     .q-item { display: flex; align-items: center; justify-content: space-between; background: #222; padding: 12px; border-radius: 10px; border: 1px solid #333; }
     .q-info strong { display: block; font-size: 14px; }
     .q-info small { color: #aaa; font-size: 12px; }
-    .q-btn { background: #ff0033; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+    .q-btn { background: var(--accent-bg); color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
     #qualityCard, #finalDownloadCard { display: none; }
     #finalDownloadCard.show { display: block; text-align: center; }
     .selected-label { font-size: 15px; font-weight: 700; color: #4ade80; margin-bottom: 8px; }
@@ -52,7 +71,7 @@
   <div class="container">
     <header>
       <div class="brand">
-        <div class="logo-box">▶</div>
+        <div class="logo-box" id="brandLogo">▶</div>
         <span>Reeltubify</span>
       </div>
       <button id="installBtn">Install App</button>
@@ -81,7 +100,7 @@
   </div>
 
   <script>
-    const RAPIDAPI_KEY = '9e32a237c2ash712fa3fe6087d3fp10f1e9jsnacf69100b937';
+    const RAPIDAPI_KEY = '9e32a237c2msh712fa3fe6087d3fp10f1e9jsnacf69100b937';
     const IG_HOST = 'instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com';
     const YT_HOST = 'youtube-media-downloader.p.rapidapi.com';
     const SMARTLINK_URL = '';
@@ -106,11 +125,15 @@
 
     function setPlatform(p) {
       currentPlatform = p;
-      document.getElementById('tabYoutube').classList.toggle('active', p === 'youtube');
-      document.getElementById('tabInstagram').classList.toggle('active', p === 'instagram');
-      document.getElementById('videoUrl').placeholder = p === 'youtube'
-        ? 'YouTube Video या Shorts लिंक यहाँ पेस्ट करें...'
-        : 'Instagram Reel या Post लिंक यहाँ पेस्ट करें...';
+      const isIg = p === 'instagram';
+      document.body.classList.toggle('instagram-theme', isIg);
+      document.getElementById('themeColorMeta').setAttribute('content', isIg ? '#e1306c' : '#ff0033');
+      document.getElementById('brandLogo').innerHTML = isIg ? '📷' : '▶';
+      document.getElementById('tabYoutube').classList.toggle('active', !isIg);
+      document.getElementById('tabInstagram').classList.toggle('active', isIg);
+      document.getElementById('videoUrl').placeholder = isIg
+        ? 'Instagram Reel या Post लिंक यहाँ पेस्ट करें...'
+        : 'YouTube Video या Shorts लिंक यहाँ पेस्ट करें...';
       document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.remove('show');
       setMsg('');
@@ -163,6 +186,13 @@
     async function fetchVideo() {
       const url = document.getElementById('videoUrl').value.trim();
       if (!url) return setMsg('कृपया पहले वीडियो का लिंक पेस्ट करें!', 'err');
+
+      // लिंक के हिसाब से अपने आप थीम बदल लें
+      if (url.includes('instagram.com') && currentPlatform !== 'instagram') {
+        setPlatform('instagram');
+      } else if ((url.includes('youtube.com') || url.includes('youtu.be')) && currentPlatform !== 'youtube') {
+        setPlatform('youtube');
+      }
 
       const btn = document.getElementById('fetchBtn');
       btn.disabled = true;
@@ -247,7 +277,6 @@
       if (!selectedItem) return;
       const dlBtn = document.getElementById('finalDlBtn');
 
-      // Instagram के लिए
       if (selectedItem.dlUrl) {
         if (selectedItem.format === 'mp3') {
           alert('ध्यान दें: Instagram की यह API केवल MP4 वीडियो देती है, इसलिए सिर्फ MP3 ऑडियो अलग से डाउनलोड नहीं हो सकता।');
@@ -278,10 +307,8 @@
 
         let finalUrl = null;
         if (selectedItem.format === 'mp3' && data.audios?.items?.length) {
-          // सिर्फ ऑडियो (MP3) के लिए
           finalUrl = data.audios.items[0].url;
         } else if (data.videos?.items?.length) {
-          // MP4 में आवाज + वीडियो दोनों चाहिए, इसलिए सिर्फ hasAudio वाले वीडियो चुनें
           const withAudio = data.videos.items.filter(v => v.hasAudio === true && v.url);
           const listToSearch = withAudio.length > 0 ? withAudio : data.videos.items;
 
