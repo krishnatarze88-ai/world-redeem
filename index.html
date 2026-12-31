@@ -23,11 +23,11 @@
     body {
       background: var(--bg);
       color: var(--text);
-      padding-bottom: 135px; /* सबसे नीचे Install बटन + 320x50 Banner के लिए जगह */
+      padding-bottom: 135px;
       min-height: 100vh;
     }
 
-    /* टॉप हेडर (YouTube Style) */
+    /* टॉप हेडर (आपकी यही YouTube Style थीम) */
     .header {
       position: sticky; top: 0; z-index: 40;
       background: rgba(15, 15, 15, 0.96);
@@ -37,10 +37,8 @@
       display: flex; align-items: center; justify-content: center; gap: 10px;
     }
     .yt-icon-box {
-      background: var(--yt-red);
-      color: #fff;
-      width: 34px; height: 24px;
-      border-radius: 6px;
+      background: var(--yt-red); color: #fff;
+      width: 34px; height: 24px; border-radius: 6px;
       display: flex; align-items: center; justify-content: center;
       font-size: 13px; font-weight: 900;
     }
@@ -49,7 +47,7 @@
 
     .container { max-width: 500px; margin: 0 auto; padding: 16px; }
 
-    /* प्लेटफ़ॉर्म टैब्स */
+    /* टैब्स */
     .tabs {
       display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
       background: var(--card); padding: 6px; border-radius: 14px;
@@ -61,8 +59,7 @@
       font-weight: 700; font-size: 14px; cursor: pointer; transition: 0.2s;
     }
     .tab-btn.active {
-      background: var(--yt-red);
-      color: #ffffff;
+      background: var(--yt-red); color: #ffffff;
       box-shadow: 0 4px 14px rgba(255, 0, 0, 0.35);
     }
 
@@ -73,8 +70,7 @@
     .input {
       width: 100%; padding: 14px; border-radius: 12px;
       border: 1px solid #3a3a3a; background: #0a0a0a;
-      color: var(--text); font-size: 14px; margin-bottom: 12px;
-      outline: none;
+      color: var(--text); font-size: 14px; margin-bottom: 12px; outline: none;
     }
     .input:focus { border-color: var(--yt-red); }
 
@@ -82,15 +78,14 @@
       width: 100%; padding: 14px; border: none; border-radius: 12px;
       font-weight: 800; font-size: 15px; cursor: pointer;
       background: linear-gradient(135deg, #ff0000, #cc0000);
-      color: #fff;
-      box-shadow: 0 4px 16px rgba(255, 0, 0, 0.3);
+      color: #fff; box-shadow: 0 4px 16px rgba(255, 0, 0, 0.3);
     }
     .btn-red:disabled { opacity: 0.6; cursor: not-allowed; }
-    .msg { font-size: 13px; margin-top: 10px; text-align: center; color: var(--muted); }
+    .msg { font-size: 13px; margin-top: 10px; text-align: center; color: var(--muted); line-height: 1.4; }
     .msg.err { color: #ff5252; }
     .msg.ok { color: #4ade80; }
 
-    /* क्वालिटी ऑप्शन लिस्ट */
+    /* क्वालिटी लिस्ट (360p, 480p, 720p, 1080p, MP3) */
     .quality-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
     .quality-item {
       display: flex; justify-content: space-between; align-items: center;
@@ -104,23 +99,20 @@
       border: none; border-radius: 10px;
       padding: 9px 15px; font-weight: 800; font-size: 13px; cursor: pointer;
     }
-    .q-dl-btn:active { transform: scale(0.96); }
 
-    /* ऐड से बैक आने पर दिखने वाला बड़ा बैनर (300x250) + डाउनलोड बटन */
+    /* बड़ा बैनर (300x250) + डाउनलोड बटन */
     .final-dl-section { display: none; text-align: center; }
     .final-dl-section.show { display: block; }
     .big-banner-box {
       width: 100%; min-height: 256px;
       background: #0a0a0a; border: 1px solid #333;
       border-radius: 12px; margin-bottom: 14px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
     .btn-download-now {
       width: 100%; padding: 15px; border: none; border-radius: 12px;
       font-weight: 800; font-size: 16px; cursor: pointer;
-      background: #16a34a; color: #fff;
-      box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
+      background: #16a34a; color: #fff; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
     }
 
     /* सबसे नीचे रंग बदलने वाला Install App बटन */
@@ -131,68 +123,54 @@
     }
     .bottom-install-wrap {
       position: fixed; bottom: 58px; left: 0; right: 0; z-index: 49;
-      padding: 8px 16px;
-      display: flex; justify-content: center;
-      pointer-events: none;
+      padding: 8px 16px; display: flex; justify-content: center; pointer-events: none;
     }
     .install-btn-colorful {
-      pointer-events: auto;
-      width: 100%; max-width: 460px;
+      pointer-events: auto; width: 100%; max-width: 460px;
       padding: 13px 20px; border: none; border-radius: 99px;
       font-size: 15px; font-weight: 900; color: #fff; cursor: pointer;
       background: linear-gradient(90deg, #ff0000, #ff7a00, #e11d48, #7c3aed, #ff0000);
-      background-size: 300% 300%;
-      animation: rgbShift 4s ease infinite;
-      box-shadow: 0 6px 20px rgba(255, 0, 0, 0.45);
-      display: none;
+      background-size: 300% 300%; animation: rgbShift 4s ease infinite;
+      box-shadow: 0 6px 20px rgba(255, 0, 0, 0.45); display: none;
     }
 
-    /* सबसे नीचे फिक्स्ड छोटा बैनर ऐड (320x50) */
+    /* सबसे नीचे छोटा बैनर (320x50) */
     .small-bottom-banner {
       position: fixed; bottom: 0; left: 0; right: 0; z-index: 50;
-      height: 56px; background: #050505;
-      border-top: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden;
+      height: 56px; background: #050505; border-top: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
   </style>
 </head>
 <body>
 
-  <!-- हेडर -->
   <div class="header">
     <div class="yt-icon-box">▶</div>
     <div class="brand">Reel<span>tubify</span></div>
   </div>
 
   <div class="container">
-    <!-- YouTube / Instagram टैब -->
     <div class="tabs">
       <button class="tab-btn active" id="tabYT" onclick="setPlatform('youtube')">▶ YouTube</button>
       <button class="tab-btn" id="tabIG" onclick="setPlatform('instagram')">📸 Instagram</button>
     </div>
 
-    <!-- लिंक इनपुट कार्ड -->
     <div class="card">
-      <input class="input" id="videoUrl" type="url" placeholder="Paste YouTube video link here..." />
+      <input class="input" id="videoUrl" type="url" placeholder="Paste YouTube video / Shorts link here..." />
       <button class="btn-red" id="fetchBtn" onclick="fetchVideo()">Get Download Options</button>
       <div class="msg" id="statusMsg">लिंक पेस्ट करें और अपनी पसंद की क्वालिटी चुनें।</div>
     </div>
 
-    <!-- क्वालिटी लिस्ट कार्ड (4-5 ऑप्शन) -->
     <div class="card" id="qualityCard" style="display:none;">
       <div style="font-size:15px; font-weight:800; margin-bottom:4px;" id="qualityTitle">Select Video Quality</div>
-      <div style="font-size:12px; color:var(--muted);">किसी भी क्वालिटी पर दबाएं — ऐड के बाद वापस आने पर डाउनलोड बटन मिलेगा।</div>
+      <div style="font-size:12px; color:var(--muted);">क्वालिटी दबाएं → ऐड खुलेगा → बैक आने पर नीचे Download Video बटन मिलेगा।</div>
       <div class="quality-list" id="qualityList"></div>
     </div>
 
-    <!-- ऐड से बैक आने के बाद दिखने वाला बड़ा बैनर (300x250) + Download Video बटन -->
     <div class="card final-dl-section" id="finalDownloadCard">
       <div style="font-size:14px; font-weight:700; color:#4ade80; margin-bottom:10px;" id="selectedQualityLabel">
         ✅ Video Ready to Download
       </div>
-
-      <!-- असली Adsterra Banner 300x250 -->
       <div class="big-banner-box">
         <script>
           atOptions = {
@@ -205,21 +183,18 @@
         </script>
         <script data-cfasync="false" src="https://bauval.org/22/a5aab04e6d65d87ca65f55a2d2b3e937"></script>
       </div>
-
-      <button class="btn-download-now" onclick="startRealDownload()">
+      <button class="btn-download-now" id="finalDlBtn" onclick="startRealDownload()">
         ⬇ Download Video Now
       </button>
     </div>
   </div>
 
-  <!-- सबसे नीचे रंग बदलने वाला Install App बटन -->
   <div class="bottom-install-wrap">
     <button class="install-btn-colorful" id="installAppBtn" onclick="installPWA()">
       📲 Install App (Free & Fast)
     </button>
   </div>
 
-  <!-- सबसे नीचे असली Adsterra Banner 320x50 -->
   <div class="small-bottom-banner">
     <script>
       atOptions = {
@@ -234,20 +209,17 @@
   </div>
 
   <script>
-    // ======= आपकी असली RapidAPI डिटेल्स व Adsterra Smartlink =======
     const RAPIDAPI_KEY = '9e32a237c2msh712fa3fe6087d3fp16f1e9jsnacf69100b937';
     const RAPIDAPI_HOST = 'instagram-downloader-download-instagram-videos-stories1.p.rapidapi.com';
     const SMARTLINK_URL = 'https://asiafilm.org/4/89bd13c3235ebefabe25efb4ad86cc13';
-    // ===============================================================
 
     let currentPlatform = 'youtube';
-    let selectedDownloadUrl = '';
+    let selectedItem = null;
     let deferredPrompt = null;
 
-    // 1. PWA Install App बटन (इंस्टॉल होने के बाद अपने आप गायब हो जाएगा)
+    // PWA Install बटन (इंस्टॉल होने के बाद अपने आप गायब हो जाएगा)
     const installBtn = document.getElementById('installAppBtn');
     const isInstalled = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
     if (!isInstalled) {
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -255,12 +227,10 @@
         installBtn.style.display = 'block';
       });
     }
-
     window.addEventListener('appinstalled', () => {
       deferredPrompt = null;
       installBtn.style.display = 'none';
     });
-
     async function installPWA() {
       if (deferredPrompt) {
         deferredPrompt.prompt();
@@ -268,21 +238,19 @@
         if (outcome === 'accepted') installBtn.style.display = 'none';
         deferredPrompt = null;
       } else {
-        alert('ऐप इंस्टॉल करने के लिए Chrome में ऊपर 3 डॉट्स (⋮) पर दबाएं और "Install app" चुनें।');
+        alert('Chrome में ऊपर 3 डॉट्स (⋮) पर दबाकर "Install app" चुनें।');
       }
     }
-
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
     }
 
-    // 2. YouTube / Instagram स्विच
     function setPlatform(p) {
       currentPlatform = p;
       document.getElementById('tabYT').classList.toggle('active', p === 'youtube');
       document.getElementById('tabIG').classList.toggle('active', p === 'instagram');
       document.getElementById('videoUrl').placeholder =
-        p === 'youtube' ? 'Paste YouTube video link here...' : 'Paste Instagram Reel / video link here...';
+        p === 'youtube' ? 'Paste YouTube video / Shorts link here...' : 'Paste Instagram Reel / video link here...';
       document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.remove('show');
     }
@@ -299,17 +267,54 @@
       return mb >= 1 ? `~${mb.toFixed(1)} MB` : `${(bytes / 1024).toFixed(0)} KB`;
     }
 
-    // 3. असली RapidAPI कॉल (YouTube & Instagram दोनों के लिए)
+    // YouTube Shorts या youtu.be लिंक को मानक watch?v= लिंक में बदलें
+    function normalizeYouTubeUrl(rawUrl) {
+      const shortsMatch = rawUrl.match(/youtube\.com\/shorts\/([a-zA-Z0-9_-]+)/i);
+      if (shortsMatch && shortsMatch[1]) {
+        return `https://www.youtube.com/watch?v=${shortsMatch[1]}`;
+      }
+      const shortDomainMatch = rawUrl.match(/youtu\.be\/([a-zA-Z0-9_-]+)/i);
+      if (shortDomainMatch && shortDomainMatch[1]) {
+        return `https://www.youtube.com/watch?v=${shortDomainMatch[1]}`;
+      }
+      return rawUrl;
+    }
+
+    function findFirstMediaUrl(obj) {
+      if (!obj) return null;
+      if (typeof obj === 'string' && obj.startsWith('http') && !obj.includes('instagram.com/') && !obj.includes('youtube.com/') && !obj.includes('youtu.be/')) {
+        return obj;
+      }
+      if (Array.isArray(obj)) {
+        for (const item of obj) {
+          const found = findFirstMediaUrl(item);
+          if (found) return found;
+        }
+      } else if (typeof obj === 'object') {
+        const keys = ['download_url', 'url', 'media', 'link', 'video_url', 'src', 'hd', 'sd'];
+        for (const k of keys) {
+          if (typeof obj[k] === 'string' && obj[k].startsWith('http') && !obj[k].includes('instagram.com/') && !obj[k].includes('youtube.com/') && !obj[k].includes('youtu.be/')) {
+            return obj[k];
+          }
+        }
+        for (const val of Object.values(obj)) {
+          const found = findFirstMediaUrl(val);
+          if (found) return found;
+        }
+      }
+      return null;
+    }
+
     async function fetchVideo() {
-      const url = document.getElementById('videoUrl').value.trim();
+      let url = document.getElementById('videoUrl').value.trim();
       if (!url) return setMsg('कृपया पहले वीडियो का लिंक पेस्ट करें!', 'err');
 
       const btn = document.getElementById('fetchBtn');
       btn.disabled = true;
-      btn.innerText = 'Fetching...';
+      btn.innerText = 'Checking...';
       document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.remove('show');
-      setMsg('वीडियो की जानकारी और क्वालिटी निकाली जा रही है...');
+      setMsg('वीडियो की जानकारी और क्वालिटी ऑप्शन लोड हो रहे हैं...');
 
       const headers = {
         'x-rapidapi-key': RAPIDAPI_KEY,
@@ -320,56 +325,55 @@
         let items = [];
 
         if (currentPlatform === 'instagram') {
-          const apiUrl = `https://${RAPIDAPI_HOST}/fetch?url=${encodeURIComponent(url)}`;
-          const res = await fetch(apiUrl, { method: 'GET', headers });
+          const res = await fetch(`https://${RAPIDAPI_HOST}/fetch?url=${encodeURIComponent(url)}`, { method: 'GET', headers });
           const data = await res.json();
+          const direct = findFirstMediaUrl(data);
 
-          // अलग-अलग रिस्पॉन्स फ़ॉर्मेट से असली डाउनलोड लिंक निकालें
-          const rawUrl = data.media || data.url || data.download_url ||
-            (Array.isArray(data.result) && data.result[0]?.url) ||
-            (Array.isArray(data.data) && data.data[0]?.url) ||
-            (Array.isArray(data.items) && data.items[0]?.url) ||
-            data?.data?.url;
-
-          if (Array.isArray(data.data) && data.data.length > 0) {
-            items = data.data.map((m, i) => ({
-              label: m.quality || `HD Video ${i + 1}`,
-              size: formatBytes(m.size) || 'Direct MP4',
-              dlUrl: m.url || m.download_url || rawUrl
-            })).filter(x => x.dlUrl);
-          } else if (rawUrl) {
-            items = [{ label: 'Original HD Quality', size: 'Direct MP4', dlUrl: rawUrl }];
+          if (direct) {
+            items = [{ label: 'Original HD Quality', size: 'Direct MP4', dlUrl: direct, sourceUrl: url, qualityCode: 'hd' }];
+          } else {
+            setMsg('Instagram लिंक से वीडियो नहीं मिला। कृपया पब्लिक रील/वीडियो लिंक जांचें।', 'err');
+            return;
           }
         } else {
-          // YouTube: /youtube/info से सारी क्वालिटी और फ़ाइल साइज़ निकालें
-          const apiUrl = `https://${RAPIDAPI_HOST}/youtube/info?url=${encodeURIComponent(url)}`;
-          const res = await fetch(apiUrl, { method: 'GET', headers });
-          const data = await res.json();
+          // Shorts लिंक को watch?v= में बदलकर API को भेजें
+          const cleanUrl = normalizeYouTubeUrl(url);
 
-          const formats = data.formats || data.videos || data.data?.formats || [];
-          if (Array.isArray(formats) && formats.length > 0) {
-            // 360p, 480p, 720p, 1080p, 4K में से साफ़ ऑप्शन चुनें
-            const filtered = formats.filter(f => f.url || f.download_url).slice(0, 6);
-            items = filtered.map(f => ({
-              label: f.quality || f.qualityLabel || f.resolution || (f.ext ? f.ext.toUpperCase() : 'Video'),
-              size: formatBytes(f.filesize || f.contentLength || f.size) || 'MP4 Video',
-              dlUrl: f.url || f.download_url
-            }));
-          } else if (data.url || data.download_url) {
-            items = [{ label: 'HD Video', size: 'MP4 Video', dlUrl: data.url || data.download_url }];
+          try {
+            const res = await fetch(`https://${RAPIDAPI_HOST}/youtube/info?url=${encodeURIComponent(cleanUrl)}`, { method: 'GET', headers });
+            const data = await res.json();
+            const rawFormats = data.formats || data.adaptiveFormats || data.videos || data.data?.formats || [];
+
+            if (Array.isArray(rawFormats) && rawFormats.length > 0) {
+              items = rawFormats.slice(0, 6).map(f => ({
+                label: f.quality || f.qualityLabel || f.resolution || 'MP4 Video',
+                size: formatBytes(f.filesize || f.contentLength || f.size) || 'MP4',
+                dlUrl: (f.url && !f.url.includes('youtube.com/')) ? f.url : null,
+                sourceUrl: cleanUrl,
+                qualityCode: (f.quality || f.qualityLabel || '720p').toString()
+              }));
+            }
+          } catch (e) {
+            console.warn('Info fallback:', e);
           }
-        }
 
-        if (!items.length) {
-          setMsg('इस लिंक से डाउनलोड लिंक नहीं मिला। कृपया पब्लिक वीडियो का सही लिंक डालें।', 'err');
-          return;
+          // अगर /youtube/info से खाली लिस्ट आए तो सीधे 5 स्टैंडर्ड ऑप्शन दिखाएं
+          if (!items.length) {
+            items = [
+              { label: '360p (Low Data)', size: '~35 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '360p' },
+              { label: '480p (Medium)', size: '~65 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '480p' },
+              { label: '720p HD', size: '~120 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '720p' },
+              { label: '1080p Full HD', size: '~220 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: '1080p' },
+              { label: 'MP3 Audio', size: '~5 MB', dlUrl: null, sourceUrl: cleanUrl, qualityCode: 'mp3' }
+            ];
+          }
         }
 
         renderQualities(items);
-        setMsg('नीचे से अपनी पसंद की क्वालिटी चुनें।', 'ok');
+        setMsg('नीचे से अपनी पसंद की क्वालिटी चुनें!', 'ok');
       } catch (err) {
         console.error(err);
-        setMsg('API से कनेक्ट करने में दिक्कत आई। कृपया थोड़ी देर बाद दोबारा कोशिश करें।', 'err');
+        setMsg('API से कनेक्ट करने में दिक्कत आई। कृपया दोबारा कोशिश करें।', 'err');
       } finally {
         btn.disabled = false;
         btn.innerText = 'Get Download Options';
@@ -382,28 +386,30 @@
       document.getElementById('qualityTitle').innerText =
         currentPlatform === 'youtube' ? 'Choose YouTube Quality' : 'Choose Instagram Quality';
 
-      items.forEach(opt => {
+      items.forEach((opt) => {
         const div = document.createElement('div');
         div.className = 'quality-item';
+        const btn = document.createElement('button');
+        btn.className = 'q-dl-btn';
+        btn.innerText = 'Download';
+        btn.onclick = () => openAdAndShowFinal(opt);
+
         div.innerHTML = `
           <div class="q-info">
             <b>${opt.label}</b>
             <span>साइज़: ${opt.size}</span>
           </div>
-          <button class="q-dl-btn" onclick="openAdAndShowFinal('${encodeURIComponent(opt.dlUrl)}', '${opt.label}')">
-            Download
-          </button>
         `;
+        div.appendChild(btn);
         list.appendChild(div);
       });
 
       document.getElementById('qualityCard').style.display = 'block';
     }
 
-    // 4. बिना टाइमर के डायरेक्ट ऐड खुलेगा, वापस आने पर बड़ा 300x250 बैनर + असली Download बटन दिखेगा
-    function openAdAndShowFinal(encodedUrl, qualityLabel) {
-      selectedDownloadUrl = decodeURIComponent(encodedUrl);
-      document.getElementById('selectedQualityLabel').innerText = `✅ ${qualityLabel} तैयार है — नीचे से डाउनलोड करें`;
+    function openAdAndShowFinal(opt) {
+      selectedItem = opt;
+      document.getElementById('selectedQualityLabel').innerText = `✅ ${opt.label} तैयार है — नीचे से डाउनलोड करें`;
       document.getElementById('qualityCard').style.display = 'none';
       document.getElementById('finalDownloadCard').classList.add('show');
 
@@ -412,10 +418,42 @@
       }
     }
 
-    // 5. असली वीडियो फ़ाइल (MP4) डाउनलोड करें
-    function startRealDownload() {
-      if (selectedDownloadUrl) {
-        window.open(selectedDownloadUrl, '_blank');
+    async function startRealDownload() {
+      if (!selectedItem) return;
+      const dlBtn = document.getElementById('finalDlBtn');
+
+      if (selectedItem.dlUrl) {
+        window.open(selectedItem.dlUrl, '_blank');
+        return;
+      }
+
+      dlBtn.disabled = true;
+      dlBtn.innerText = 'Preparing Download...';
+      try {
+        const res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
+          method: 'POST',
+          headers: {
+            'x-rapidapi-key': RAPIDAPI_KEY,
+            'x-rapidapi-host': RAPIDAPI_HOST,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            url: selectedItem.sourceUrl,
+            quality: selectedItem.qualityCode
+          })
+        });
+        const data = await res.json();
+        const finalUrl = findFirstMediaUrl(data);
+        if (finalUrl) {
+          window.open(finalUrl, '_blank');
+        } else {
+          alert('इस क्वालिटी का लिंक अभी तैयार नहीं हुआ। कृपया 720p या 360p चुनकर दोबारा कोशिश करें।');
+        }
+      } catch (e) {
+        alert('डाउनलोड लिंक बनाने में एरर आया। कृपया थोड़ी देर बाद कोशिश करें।');
+      } finally {
+        dlBtn.disabled = false;
+        dlBtn.innerText = '⬇ Download Video Now';
       }
     }
   </script>
