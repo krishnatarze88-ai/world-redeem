@@ -412,7 +412,7 @@
       }
     }
 
-        async function startRealDownload() {
+            async function startRealDownload() {
       if (!selectedItem) return;
       const dlBtn = document.getElementById('finalDlBtn');
 
@@ -424,53 +424,42 @@
       dlBtn.disabled = true;
       dlBtn.innerText = 'Preparing Download...';
 
-      const baseHeaders = {
-        'x-rapidapi-key': RAPIDAPI_KEY,
-        'x-rapidapi-host': RAPIDAPI_HOST,
-        'Content-Type': 'application/json'
-      };
-
       try {
-        const qVal = selectedItem.format === 'mp3' ? 'mp3' : (selectedItem.qualityCode.toString().includes('p') ? selectedItem.qualityCode : selectedItem.qualityCode + 'p');
-        let res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
-          method: 'POST',
-          headers: baseHeaders,
-          body: JSON.stringify({
-            url: selectedItem.sourceUrl,
-            format: selectedItem.format,
-            quality: qVal
-          })
+        const ytMatch = selectedItem.sourceUrl.match(/(?:v=|\/shorts\/|youtu\.be\/|\/embed\/)([a-zA-Z0-9_-]{11})/);
+        if (!ytMatch || !ytMatch[1]) {
+          alert('कृपया सही YouTube वीडियो या Shorts लिंक डालें।');
+          return;
+        }
+        const videoId = ytMatch[1];
+
+        const ytHost = 'youtube-media-downloader.p.rapidapi.com';
+        const res = await fetch(`https://${ytHost}/v2/video/details?videoId=${videoId}&urlAccess=normal&videos=auto&audios=auto`, {
+          method: 'GET',
+          headers: {
+            'x-rapidapi-key': RAPIDAPI_KEY,
+            'x-rapidapi-host': ytHost
+          }
         });
-        let data = await res.json();
-        let finalUrl = findFirstMediaUrl(data);
+        const data = await res.json();
+
+        let finalUrl = null;
+        if (selectedItem.format === 'mp3' && data.audios && Array.isArray(data.audios.items) && data.audios.items.length > 0) {
+          finalUrl = data.audios.items[0].url;
+        } else if (data.videos && Array.isArray(data.videos.items) && data.videos.items.length > 0) {
+          const targetQ = String(selectedItem.qualityCode).replace('p', '');
+          const matched = data.videos.items.find(v => v.quality && String(v.quality).includes(targetQ));
+          finalUrl = matched ? matched.url : data.videos.items[0].url;
+        }
 
         if (!finalUrl) {
-          res = await fetch(`https://${RAPIDAPI_HOST}/youtube/download`, {
-            method: 'POST',
-            headers: baseHeaders,
-            body: JSON.stringify({ url: selectedItem.sourceUrl })
-          });
-          data = await res.json();
           finalUrl = findFirstMediaUrl(data);
         }
 
-        if (!finalUrl) {
-          const infoRes = await fetch(`https://${RAPIDAPI_HOST}/youtube/info?url=${encodeURIComponent(selectedItem.sourceUrl)}`, {
-            method: 'GET',
-            headers: {
-              'x-rapidapi-key': RAPIDAPI_KEY,
-              'x-rapidapi-host': RAPIDAPI_HOST
-            }
-          });
-          const infoData = await infoRes.json();
-          finalUrl = findFirstMediaUrl(infoData);
-          if (!finalUrl) {
-            alert('API Reply: ' + (infoData.message || infoData.error || JSON.stringify(infoData).slice(0, 200)));
-            return;
-          }
+        if (finalUrl) {
+          window.open(finalUrl, '_blank');
+        } else {
+          alert('API Reply: ' + (data.message || data.error || JSON.stringify(data).slice(0, 200)));
         }
-
-        window.open(finalUrl, '_blank');
       } catch (e) {
         alert('Error: ' + e.message);
       } finally {
@@ -478,6 +467,7 @@
         dlBtn.innerText = '⬇ Download Now';
       }
     }
+
 
   </script>
 </body>
