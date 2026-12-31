@@ -5,10 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0f0f0f" />
   <title>Reeltubify - HD Video Downloader</title>
+  <link rel="icon" type="image/png" href="./1798722281975.png" />
+  <link rel="apple-touch-icon" href="./1798722281975.png" />
 
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <style>
     :root {
@@ -115,11 +114,14 @@
       background: #16a34a; color: #fff; box-shadow: 0 4px 16px rgba(22, 163, 74, 0.35);
     }
 
-    /* सबसे नीचे रंग बदलने वाला Install App बटन */
-    @keyframes rgbShift {
-      0% { background-position: 0% 50%; }
-      50% { background-position: 100% 50%; }
-      100% { background-position: 0% 50%; }
+    /* सबसे नीचे हर सेकंड रंग बदलने वाला Install App बटन */
+    @keyframes colorChangeEverySecond {
+      0%   { background: #ff0000; box-shadow: 0 6px 20px rgba(255, 0, 0, 0.5); }
+      20%  { background: #ff7a00; box-shadow: 0 6px 20px rgba(255, 122, 0, 0.5); }
+      40%  { background: #16a34a; box-shadow: 0 6px 20px rgba(22, 163, 74, 0.5); }
+      60%  { background: #2563eb; box-shadow: 0 6px 20px rgba(37, 99, 235, 0.5); }
+      80%  { background: #9333ea; box-shadow: 0 6px 20px rgba(147, 51, 234, 0.5); }
+      100% { background: #ff0000; box-shadow: 0 6px 20px rgba(255, 0, 0, 0.5); }
     }
     .bottom-install-wrap {
       position: fixed; bottom: 58px; left: 0; right: 0; z-index: 49;
@@ -129,10 +131,10 @@
       pointer-events: auto; width: 100%; max-width: 460px;
       padding: 13px 20px; border: none; border-radius: 99px;
       font-size: 15px; font-weight: 900; color: #fff; cursor: pointer;
-      background: linear-gradient(90deg, #ff0000, #ff7a00, #e11d48, #7c3aed, #ff0000);
-      background-size: 300% 300%; animation: rgbShift 4s ease infinite;
-      box-shadow: 0 6px 20px rgba(255, 0, 0, 0.45); display: none;
+      animation: colorChangeEverySecond 5s steps(1, end) infinite;
+      display: none;
     }
+
 
     /* सबसे नीचे छोटा बैनर (320x50) */
     .small-bottom-banner {
