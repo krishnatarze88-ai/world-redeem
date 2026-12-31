@@ -276,10 +276,22 @@
       return rawUrl;
     }
 
-    function findFirstMediaUrl(obj) {
+        function findFirstMediaUrl(obj) {
       if (!obj) return null;
-      if (typeof obj === 'string' && obj.startsWith('http') && !obj.includes('instagram.com/') && !obj.includes('youtube.com/') && !obj.includes('youtu.be/')) {
-        return obj;
+      const isBadUrl = (u) =>
+        !u ||
+        typeof u !== 'string' ||
+        !u.startsWith('http') ||
+        u.includes('instagram.com/') ||
+        u.includes('youtube.com/') ||
+        u.includes('youtu.be/') ||
+        u.includes('i.ytimg.com') ||
+        u.includes('ytimg.com') ||
+        u.includes('googleusercontent.com') ||
+        /\.(jpg|jpeg|png|webp|gif)(\?|$)/i.test(u);
+
+      if (typeof obj === 'string') {
+        return isBadUrl(obj) ? null : obj;
       }
       if (Array.isArray(obj)) {
         for (const item of obj) {
@@ -287,9 +299,9 @@
           if (found) return found;
         }
       } else if (typeof obj === 'object') {
-        const keys = ['download_url', 'url', 'media', 'link', 'video_url', 'src', 'hd', 'sd'];
+        const keys = ['download_url', 'video_url', 'media', 'link', 'url', 'src', 'hd', 'sd'];
         for (const k of keys) {
-          if (typeof obj[k] === 'string' && obj[k].startsWith('http') && !obj[k].includes('instagram.com/') && !obj[k].includes('youtube.com/') && !obj[k].includes('youtu.be/')) {
+          if (typeof obj[k] === 'string' && !isBadUrl(obj[k])) {
             return obj[k];
           }
         }
@@ -300,6 +312,7 @@
       }
       return null;
     }
+
 
     async function fetchVideo() {
       let url = document.getElementById('videoUrl').value.trim();
